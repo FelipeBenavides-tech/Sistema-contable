@@ -50,7 +50,7 @@
             {{-- Citas --}}
             <section class="card overflow-hidden">
                 <div class="flex items-center justify-between border-b border-line px-4 py-3">
-                    <h2 class="section-title con-ayuda">Mis citas <x-ayuda texto="«No puedo · Reagendar» en una cita te deja moverla a otro día u hora. El cliente lo verá y podrá aceptarla o escoger otra." /></h2>
+                    <h2 class="section-title con-ayuda">Mis citas <x-ayuda texto="Tus citas del día que escogiste, con hora, cliente y servicios." /></h2>
                     @if($horario && $dia->gte(today()))
                         <span class="con-ayuda"><button type="button" wire:click="nuevaCita" class="btn btn-sm btn-accent">+ Agendar</button><x-ayuda texto="Agenda una cita contigo para un cliente: servicios, día y una hora libre." /></span>
                     @endif
@@ -68,7 +68,7 @@
                         <div class="flex shrink-0 flex-col items-end gap-1.5">
                             <span class="badge {{ $claseEstado }}">{{ $textoEstado }}</span>
                             @if($cita->estado === 'confirmada')
-                                <button type="button" wire:click="abrirReagendar({{ $cita->id }})" class="btn btn-sm btn-soft">No puedo · Reagendar</button>
+                                <span class="con-ayuda"><button type="button" wire:click="abrirReagendar({{ $cita->id }})" class="btn flex-1 btn-sm btn-soft">No puedo · Reagendar</button><x-ayuda texto="Si no puedes atender esta cita, muévela a otro día u hora. El cliente lo verá y podrá aceptarla o escoger otra." /></span>
                             @endif
                         </div>
                     </div>

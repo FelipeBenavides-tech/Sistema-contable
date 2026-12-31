@@ -38,10 +38,9 @@
         <button type="button" wire:click="nuevo" class="btn btn-primary">+ Nuevo negocio</button>
         <x-ayuda texto="Da de alta un cliente de Kaixa: tipo de negocio, plan, primer pago y el correo y contraseña con que entrará el dueño." />
     </div>
-    <x-ayuda-botones de="cada negocio" class="-mt-2" :texto="['Acceso: cambia el correo o la contraseña con que entra el dueño.', 'Editar: cambia los datos, el tipo de negocio, el nivel o el plan.', 'Registrar pago / Recargar: anota un pago y extiende la fecha de vencimiento (o suma saldo en el plan por uso).', 'Devolver saldo: deja en $0 el saldo a favor que se le devolvió.', 'Desactivar: el negocio no puede entrar hasta que lo actives otra vez.', 'Eliminar: borra el negocio y TODOS sus datos. No se puede deshacer.']" />
 
     <div class="tabla">
-        <div class="tabla-head md:grid-cols-[1fr_100px_70px_150px_90px_340px]">
+        <div class="tabla-head md:grid-cols-[1fr_100px_70px_150px_90px_440px]">
             <span>Negocio</span>
             <span class="text-center">Plan</span>
             <span class="text-center">Ventas</span>
@@ -51,7 +50,7 @@
         </div>
 
         @forelse($barberias as $barberia)
-            <div wire:key="barberia-{{ $barberia->id }}" class="tabla-row md:grid-cols-[1fr_100px_70px_150px_90px_340px]">
+            <div wire:key="barberia-{{ $barberia->id }}" class="tabla-row md:grid-cols-[1fr_100px_70px_150px_90px_440px]">
                 <div class="flex items-start justify-between gap-2">
                     <div class="min-w-0">
                         <p class="font-semibold">{{ $barberia->nombre }}</p>
@@ -89,14 +88,14 @@
                     </span>
                 </div>
                 <div class="grid grid-cols-3 gap-2 md:flex md:flex-wrap md:justify-end md:gap-1">
-                    <button type="button" wire:click="verCredenciales({{ $barberia->id }})" class="btn btn-sm btn-violet">Acceso</button>
-                    <button type="button" wire:click="editar({{ $barberia->id }})" class="btn btn-sm btn-soft">Editar</button>
-                    <button type="button" wire:click="abrirPago({{ $barberia->id }})" class="btn btn-sm btn-primary">{{ $barberia->por_uso ? 'Recargar' : 'Registrar pago' }}</button>
+                    <span class="con-ayuda"><button type="button" wire:click="verCredenciales({{ $barberia->id }})" class="btn flex-1 btn-sm btn-violet">Acceso</button><x-ayuda texto="Cambia el correo o la contraseña con que entra el dueño." /></span>
+                    <span class="con-ayuda"><button type="button" wire:click="editar({{ $barberia->id }})" class="btn flex-1 btn-sm btn-soft">Editar</button><x-ayuda texto="Cambia los datos, el tipo de negocio, el nivel o el plan." /></span>
+                    <span class="con-ayuda"><button type="button" wire:click="abrirPago({{ $barberia->id }})" class="btn flex-1 btn-sm btn-primary">{{ $barberia->por_uso ? 'Recargar' : 'Registrar pago' }}</button><x-ayuda texto="Anota un pago y extiende el vencimiento (o suma saldo en el plan por uso)." /></span>
                     @if((float) $barberia->saldo > 0)
-                        <button type="button" wire:click="devolverSaldo({{ $barberia->id }})" wire:confirm="¿Devolver a {{ $barberia->nombre }} su saldo a favor de {{ $dinero($barberia->saldo) }}? El saldo queda en $0." class="btn btn-sm btn-light">Devolver saldo</button>
+                        <span class="con-ayuda"><button type="button" wire:click="devolverSaldo({{ $barberia->id }})" wire:confirm="¿Devolver a {{ $barberia->nombre }} su saldo a favor de {{ $dinero($barberia->saldo) }}? El saldo queda en $0." class="btn flex-1 btn-sm btn-light">Devolver saldo</button><x-ayuda texto="Deja en $0 el saldo a favor que se le devolvió." /></span>
                     @endif
-                    <button type="button" wire:click="toggleActivo({{ $barberia->id }})" class="btn btn-sm btn-light">{{ $barberia->activo ? 'Desactivar' : 'Activar' }}</button>
-                    <button type="button" wire:click="eliminar({{ $barberia->id }})" wire:confirm="¿Seguro? Se borrarán TODOS los datos de {{ $barberia->nombre }}." class="btn btn-sm btn-danger col-span-2">Eliminar</button>
+                    <span class="con-ayuda"><button type="button" wire:click="toggleActivo({{ $barberia->id }})" class="btn flex-1 btn-sm btn-light">{{ $barberia->activo ? 'Desactivar' : 'Activar' }}</button><x-ayuda texto="Desactivar: el negocio no puede entrar hasta que lo actives otra vez. Activar: le devuelve el acceso." /></span>
+                    <span class="con-ayuda col-span-2"><button type="button" wire:click="eliminar({{ $barberia->id }})" wire:confirm="¿Seguro? Se borrarán TODOS los datos de {{ $barberia->nombre }}." class="btn flex-1 btn-sm btn-danger">Eliminar</button><x-ayuda texto="Borra el negocio y TODOS sus datos. No se puede deshacer." /></span>
                 </div>
             </div>
         @empty

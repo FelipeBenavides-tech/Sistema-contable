@@ -9,9 +9,8 @@
         <div class="alert-warning">{{ $aviso }}</div>
     @endif
 
-    <x-ayuda-botones de="cada servicio" :texto="['Editar: cambia nombre, precio, duración o comisión.', 'Desactivar: lo oculta de la caja y la agenda sin borrarlo. Activar lo vuelve a mostrar.', 'Eliminar: lo borra. Si ya tiene ventas, solo se desactiva para no dañar el historial.']" class="-mb-2" />
     <div class="tabla">
-        <div class="tabla-head md:grid-cols-[1fr_110px_120px_100px_260px]">
+        <div class="tabla-head md:grid-cols-[1fr_110px_120px_100px_330px]">
             <span>Nombre</span>
             <span class="text-center">Tipo</span>
             <span class="text-right">Precio</span>
@@ -20,7 +19,7 @@
         </div>
 
         @forelse($servicios as $servicio)
-            <div wire:key="servicio-{{ $servicio->id }}" class="tabla-row md:grid-cols-[1fr_110px_120px_100px_260px]">
+            <div wire:key="servicio-{{ $servicio->id }}" class="tabla-row md:grid-cols-[1fr_110px_120px_100px_330px]">
                 <div class="flex items-center justify-between gap-2">
                     <span class="min-w-0">
                         <span class="block font-semibold">{{ $servicio->nombre }}</span>
@@ -41,9 +40,9 @@
                     <span class="md:text-center"><span class="badge {{ $servicio->activo ? 'badge-green' : 'badge-red' }}">{{ $servicio->activo ? 'Activo' : 'Inactivo' }}</span></span>
                 </div>
                 <div class="grid grid-cols-3 gap-2 md:flex md:justify-end md:gap-1">
-                    <button type="button" wire:click="editar({{ $servicio->id }})" class="btn btn-sm btn-soft">Editar</button>
-                    <button type="button" wire:click="toggleActivo({{ $servicio->id }})" class="btn btn-sm btn-light">{{ $servicio->activo ? 'Desactivar' : 'Activar' }}</button>
-                    <button type="button" wire:click="eliminar({{ $servicio->id }})" wire:confirm="¿Seguro que deseas eliminar este servicio?" class="btn btn-sm btn-danger">Eliminar</button>
+                    <span class="con-ayuda"><button type="button" wire:click="editar({{ $servicio->id }})" class="btn flex-1 btn-sm btn-soft">Editar</button><x-ayuda texto="Cambia nombre, precio, duración o comisión." /></span>
+                    <span class="con-ayuda"><button type="button" wire:click="toggleActivo({{ $servicio->id }})" class="btn flex-1 btn-sm btn-light">{{ $servicio->activo ? 'Desactivar' : 'Activar' }}</button><x-ayuda texto="Desactivar: lo oculta de la caja y la agenda sin borrarlo. Activar: lo vuelve a mostrar." /></span>
+                    <span class="con-ayuda"><button type="button" wire:click="eliminar({{ $servicio->id }})" wire:confirm="¿Seguro que deseas eliminar este servicio?" class="btn flex-1 btn-sm btn-danger">Eliminar</button><x-ayuda texto="Lo borra. Si ya tiene ventas, solo se desactiva para no dañar el historial." /></span>
                 </div>
             </div>
         @empty

@@ -25,9 +25,8 @@
         <div class="alert-warning">{{ $aviso }}</div>
     @endif
 
-    <x-ayuda-botones de="cada cliente" :texto="['Ver: visitas, cuánto ha gastado, lo que debe, su membresía y sus últimas visitas.', 'Editar: cambia sus datos.', 'Eliminar: lo borra de la lista. Sus ventas pasadas no se borran.']" class="-mb-2" />
     <div class="tabla">
-        <div class="tabla-head md:grid-cols-[1fr_150px_90px_120px_220px]">
+        <div class="tabla-head md:grid-cols-[1fr_150px_90px_120px_290px]">
             <span>Cliente</span>
             <span>Teléfono</span>
             <span class="text-center">Visitas</span>
@@ -36,7 +35,7 @@
         </div>
 
         @forelse($clientes as $c)
-            <div wire:key="cliente-{{ $c->id }}" class="tabla-row md:grid-cols-[1fr_150px_90px_120px_220px]">
+            <div wire:key="cliente-{{ $c->id }}" class="tabla-row md:grid-cols-[1fr_150px_90px_120px_290px]">
                 <div class="min-w-0">
                     <p class="truncate font-semibold">{{ $c->nombre }}</p>
                     <p class="flex flex-wrap gap-1 pt-0.5">
@@ -48,9 +47,9 @@
                 <span class="md:text-center"><span class="dato">Visitas:</span>{{ $c->ventas_count }}</span>
                 <span class="md:text-right {{ (float) $c->deuda_total > 0 ? 'font-semibold text-rose-600' : 'text-muted' }}"><span class="dato">Debe:</span>{{ (float) $c->deuda_total > 0 ? $dinero($c->deuda_total) : '—' }}</span>
                 <div class="grid grid-cols-3 gap-2 md:flex md:justify-end md:gap-1">
-                    <button type="button" wire:click="verDetalle({{ $c->id }})" class="btn btn-sm btn-soft">Ver</button>
-                    <button type="button" wire:click="editar({{ $c->id }})" class="btn btn-sm btn-light">Editar</button>
-                    <button type="button" wire:click="eliminar({{ $c->id }})" wire:confirm="¿Eliminar a {{ $c->nombre }}?" class="btn btn-sm btn-danger">Eliminar</button>
+                    <span class="con-ayuda"><button type="button" wire:click="verDetalle({{ $c->id }})" class="btn flex-1 btn-sm btn-soft">Ver</button><x-ayuda texto="Visitas, cuánto ha gastado, lo que debe, su membresía y sus últimas visitas." /></span>
+                    <span class="con-ayuda"><button type="button" wire:click="editar({{ $c->id }})" class="btn flex-1 btn-sm btn-light">Editar</button><x-ayuda texto="Cambia los datos de este cliente." /></span>
+                    <span class="con-ayuda"><button type="button" wire:click="eliminar({{ $c->id }})" wire:confirm="¿Eliminar a {{ $c->nombre }}?" class="btn flex-1 btn-sm btn-danger">Eliminar</button><x-ayuda texto="Lo borra de la lista. Sus ventas pasadas no se borran." /></span>
                 </div>
             </div>
         @empty

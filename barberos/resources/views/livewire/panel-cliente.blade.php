@@ -34,9 +34,6 @@
     <section class="flex flex-col gap-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
             <h2 class="section-title">Próximas citas</h2>
-            @if($proximas->isNotEmpty())
-                <x-ayuda-botones de="cada cita" :texto="['Pagar: abre Wompi para pagar el anticipo y asegurar tu hora.', 'Me sirve la nueva hora: aceptas el cambio que te propuso ' . voc('el_negocio') . '.', 'Escoger otra hora: mueves tu cita a otro día u hora libre.', 'Cancelar: anulas tu cita. Si cancelas a tiempo, el anticipo te queda como saldo a favor.']" />
-            @endif
         </div>
         @forelse($proximas as $cita)
             @php
@@ -77,18 +74,18 @@
 
                 <div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:justify-end">
                     @if($cita->estado === 'pendiente_pago')
-                        <button type="button" wire:click="pagar({{ $cita->id }})" class="btn btn-primary">Pagar {{ $dinero($porPagar) }}</button>
+                        <span class="con-ayuda"><button type="button" wire:click="pagar({{ $cita->id }})" class="btn flex-1 btn-primary">Pagar {{ $dinero($porPagar) }}</button><x-ayuda texto="Abre Wompi para pagar el anticipo y asegurar tu hora." /></span>
                     @endif
                     @if($cita->espera_respuesta)
-                        <button type="button" wire:click="aceptar({{ $cita->id }})" class="btn btn-primary">Me sirve la nueva hora</button>
+                        <span class="con-ayuda"><button type="button" wire:click="aceptar({{ $cita->id }})" class="btn flex-1 btn-primary">Me sirve la nueva hora</button><x-ayuda texto="Aceptas el cambio de hora que te propusieron." /></span>
                     @endif
                     @if($cita->cliente_puede_reagendar)
-                        <button type="button" wire:click="abrirReagendar({{ $cita->id }})" class="btn btn-soft">Escoger otra hora</button>
+                        <span class="con-ayuda"><button type="button" wire:click="abrirReagendar({{ $cita->id }})" class="btn flex-1 btn-soft">Escoger otra hora</button><x-ayuda texto="Mueve tu cita a otro día u hora libre." /></span>
                     @endif
                     @if(!$cita->inicio->isPast())
-                        <button type="button" wire:click="cancelar({{ $cita->id }})"
+                        <span class="con-ayuda"><button type="button" wire:click="cancelar({{ $cita->id }})"
                                 wire:confirm="{{ $cita->anticipo_estado === 'pagado' && !$cita->cancela_a_tiempo && !$cita->espera_respuesta ? 'Faltan menos de ' . $barberia->horas_cancelacion . ' horas: si cancelas, pierdes el anticipo. ¿Cancelar de todos modos?' : '¿Seguro que quieres cancelar esta cita?' }}"
-                                class="btn btn-light">Cancelar</button>
+                                class="btn flex-1 btn-light">Cancelar</button><x-ayuda texto="Anulas tu cita. Si cancelas a tiempo, el anticipo te queda como saldo a favor." /></span>
                     @endif
                 </div>
                 @if($cita->estado === 'confirmada' && !$cita->cliente_puede_reagendar && !$cita->inicio->isPast())

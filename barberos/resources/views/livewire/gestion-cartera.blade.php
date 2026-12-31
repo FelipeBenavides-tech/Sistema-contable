@@ -45,9 +45,8 @@
 
     <input type="search" wire:model.live.debounce.300ms="buscar" placeholder="Buscar por nombre o teléfono" class="input sm:max-w-xs">
 
-    <x-ayuda-botones de="cada cliente" :texto="['Detalle: los servicios que debe y los pagos que ha hecho.', 'Registrar pago: anota un abono o el pago total. El dinero entra a la caja de hoy.']" class="-mb-2" />
     <div class="tabla">
-        <div class="tabla-head md:grid-cols-[1fr_170px_120px_110px_130px_210px]">
+        <div class="tabla-head md:grid-cols-[1fr_170px_120px_110px_130px_260px]">
             <span>Cliente</span>
             <span>Servicios fiados</span>
             <span class="text-right">Debe</span>
@@ -66,7 +65,7 @@
                     default                      => ['Con deuda', 'badge-amber'],
                 };
             @endphp
-            <div wire:key="cartera-{{ $c->id }}" class="tabla-row md:grid-cols-[1fr_170px_120px_110px_130px_210px]">
+            <div wire:key="cartera-{{ $c->id }}" class="tabla-row md:grid-cols-[1fr_170px_120px_110px_130px_260px]">
                 <div class="flex items-start justify-between gap-2">
                     <div class="min-w-0">
                         <p class="truncate font-semibold">{{ $c->nombre }}</p>
@@ -84,8 +83,8 @@
                 <span class="text-muted"><span class="dato">Último fiado:</span>{{ $c->ultimo_fiado ? \Carbon\Carbon::parse($c->ultimo_fiado)->format('d/m/Y') : '—' }}</span>
                 <span class="hidden text-center md:block"><span class="badge {{ $estado[1] }}">{{ $estado[0] }}</span></span>
                 <div class="grid grid-cols-2 gap-2 md:flex md:justify-end md:gap-1">
-                    <button type="button" wire:click="verDetalle({{ $c->id }})" class="btn btn-sm btn-light">Detalle</button>
-                    <button type="button" wire:click="abrirPago({{ $c->id }})" @disabled((float) $c->deuda_total <= 0) class="btn btn-sm btn-success">Registrar pago</button>
+                    <span class="con-ayuda"><button type="button" wire:click="verDetalle({{ $c->id }})" class="btn flex-1 btn-sm btn-light">Detalle</button><x-ayuda texto="Los servicios que debe y los pagos que ha hecho." /></span>
+                    <span class="con-ayuda"><button type="button" wire:click="abrirPago({{ $c->id }})" @disabled((float) $c->deuda_total <= 0) class="btn flex-1 btn-sm btn-success">Registrar pago</button><x-ayuda texto="Anota un abono o el pago total. El dinero entra a la caja de hoy." /></span>
                 </div>
             </div>
         @empty

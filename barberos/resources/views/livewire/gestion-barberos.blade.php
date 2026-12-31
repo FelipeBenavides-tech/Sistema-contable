@@ -9,9 +9,8 @@
         <div class="alert-warning">{{ $aviso }}</div>
     @endif
 
-    <x-ayuda-botones :de="'cada ' . voc('profesional')" :texto="array_values(array_filter(['Editar: cambia sus datos' . ($soloAgenda ? '.' : ' y su comisión.'), $esPro ? 'Dar acceso / Acceso: le crea un usuario con correo y contraseña para que vea solo su agenda.' : null, 'Desactivar: deja de aparecer en ' . ($soloAgenda ? 'la agenda' : 'la caja y la agenda') . ' sin borrar su historial. Activar lo vuelve a mostrar.', 'Eliminar: lo borra. Si ya tiene ventas, solo se desactiva.']))" class="-mb-2" />
     <div class="tabla">
-        <div class="tabla-head md:grid-cols-[1fr_140px_100px_100px_340px]">
+        <div class="tabla-head md:grid-cols-[1fr_140px_100px_100px_420px]">
             <span>Nombre</span>
             <span>Teléfono</span>
             <span class="text-center">{{ $soloAgenda ? '' : 'Comisión' }}</span>
@@ -20,7 +19,7 @@
         </div>
 
         @forelse($barberos as $barbero)
-            <div wire:key="barbero-{{ $barbero->id }}" class="tabla-row md:grid-cols-[1fr_140px_100px_100px_340px]">
+            <div wire:key="barbero-{{ $barbero->id }}" class="tabla-row md:grid-cols-[1fr_140px_100px_100px_420px]">
                 <div class="flex items-center justify-between gap-2">
                     <span class="min-w-0">
                         <span class="block font-semibold">{{ $barbero->nombre }}</span>
@@ -39,12 +38,12 @@
                     <span class="badge {{ $barbero->activo ? 'badge-green' : 'badge-red' }}">{{ $barbero->activo ? 'Activo' : 'Inactivo' }}</span>
                 </span>
                 <div class="grid grid-cols-2 gap-2 sm:grid-cols-4 md:flex md:justify-end md:gap-1">
-                    <button type="button" wire:click="editar({{ $barbero->id }})" class="btn btn-sm btn-soft">Editar</button>
+                    <span class="con-ayuda"><button type="button" wire:click="editar({{ $barbero->id }})" class="btn flex-1 btn-sm btn-soft">Editar</button><x-ayuda :texto="'Cambia sus datos' . ($soloAgenda ? '.' : ' y su comisión.')" /></span>
                     @if($esPro)
-                        <button type="button" wire:click="abrirAcceso({{ $barbero->id }})" class="btn btn-sm btn-light">{{ $barbero->user ? 'Acceso' : 'Dar acceso' }}</button>
+                        <span class="con-ayuda"><button type="button" wire:click="abrirAcceso({{ $barbero->id }})" class="btn flex-1 btn-sm btn-light">{{ $barbero->user ? 'Acceso' : 'Dar acceso' }}</button><x-ayuda texto="Le crea o cambia el usuario (correo y contraseña) con el que entra a ver solo su agenda." /></span>
                     @endif
-                    <button type="button" wire:click="toggleActivo({{ $barbero->id }})" class="btn btn-sm btn-light">{{ $barbero->activo ? 'Desactivar' : 'Activar' }}</button>
-                    <button type="button" wire:click="eliminar({{ $barbero->id }})" wire:confirm="¿Seguro que deseas eliminar a {{ $barbero->nombre }}?" class="btn btn-sm btn-danger">Eliminar</button>
+                    <span class="con-ayuda"><button type="button" wire:click="toggleActivo({{ $barbero->id }})" class="btn flex-1 btn-sm btn-light">{{ $barbero->activo ? 'Desactivar' : 'Activar' }}</button><x-ayuda :texto="'Desactivar: deja de aparecer en ' . ($soloAgenda ? 'la agenda' : 'la caja y la agenda') . ' sin borrar su historial. Activar: lo vuelve a mostrar.'" /></span>
+                    <span class="con-ayuda"><button type="button" wire:click="eliminar({{ $barbero->id }})" wire:confirm="¿Seguro que deseas eliminar a {{ $barbero->nombre }}?" class="btn flex-1 btn-sm btn-danger">Eliminar</button><x-ayuda texto="Lo borra. Si ya tiene ventas, solo se desactiva." /></span>
                 </div>
             </div>
         @empty

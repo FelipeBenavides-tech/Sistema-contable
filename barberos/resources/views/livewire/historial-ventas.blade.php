@@ -49,9 +49,8 @@
     </div>
 
     {{-- ─────────── Lista de ventas ─────────── --}}
-    <x-ayuda-botones de="cada venta" :texto="['Ver: muestra el detalle y el registro de cambios de la venta.', 'Editar: corrige profesional, método de pago o cantidades. Pide motivo y contraseña.', 'Eliminar: anula la venta (queda en $0 y marcada como eliminada). Pide motivo y contraseña.']" class="-mb-2" />
     <div class="tabla">
-        <div class="tabla-head md:grid-cols-[70px_1fr_140px_120px_110px_190px]">
+        <div class="tabla-head md:grid-cols-[70px_1fr_140px_120px_110px_250px]">
             <span>#</span>
             <span>Detalle</span>
             <span>{{ voc('Profesional') }}</span>
@@ -62,7 +61,7 @@
 
         @forelse($ventas as $venta)
             <div wire:key="venta-{{ $venta->id }}"
-                 class="tabla-row md:grid-cols-[70px_1fr_140px_120px_110px_190px] {{ $venta->fue_eliminada ? 'bg-rose-50/40' : ($venta->fue_editada ? 'bg-amber-50/40' : '') }}">
+                 class="tabla-row md:grid-cols-[70px_1fr_140px_120px_110px_250px] {{ $venta->fue_eliminada ? 'bg-rose-50/40' : ($venta->fue_editada ? 'bg-amber-50/40' : '') }}">
 
                 {{-- Número y estado (en teléfono va junto al total) --}}
                 <div class="flex items-center justify-between md:block">
@@ -108,10 +107,10 @@
                 </div>
 
                 <div class="grid grid-cols-3 gap-2 md:flex md:justify-end md:gap-1">
-                    <button type="button" wire:click="verAuditoria({{ $venta->id }})" class="btn btn-sm btn-success">Ver</button>
+                    <span class="con-ayuda"><button type="button" wire:click="verAuditoria({{ $venta->id }})" class="btn flex-1 btn-sm btn-success">Ver</button><x-ayuda texto="Muestra el detalle de la venta y su registro de cambios." /></span>
                     @unless($venta->fue_eliminada)
-                        <button type="button" wire:click="confirmarAccion({{ $venta->id }}, 'editar')" class="btn btn-sm btn-soft">Editar</button>
-                        <button type="button" wire:click="confirmarAccion({{ $venta->id }}, 'eliminar')" class="btn btn-sm btn-danger">Eliminar</button>
+                        <span class="con-ayuda"><button type="button" wire:click="confirmarAccion({{ $venta->id }}, 'editar')" class="btn flex-1 btn-sm btn-soft">Editar</button><x-ayuda texto="Corrige profesional, método de pago o cantidades. Pide motivo y contraseña." /></span>
+                        <span class="con-ayuda"><button type="button" wire:click="confirmarAccion({{ $venta->id }}, 'eliminar')" class="btn flex-1 btn-sm btn-danger">Eliminar</button><x-ayuda texto="Anula la venta: queda en $0 y marcada como eliminada. Pide motivo y contraseña." /></span>
                     @endunless
                 </div>
             </div>

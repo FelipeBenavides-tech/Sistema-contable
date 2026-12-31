@@ -23,9 +23,8 @@
         <span class="con-ayuda"><button type="button" wire:click="nuevo" class="btn flex-1 btn-accent">+ Registrar gasto</button><x-ayuda texto="Anota un gasto del negocio (arriendo, luz, insumos…). Los gastos se restan de las ganancias en Reportes." /></span>
     </div>
 
-    <x-ayuda-botones de="cada gasto" texto="Eliminar: borra el gasto si lo anotaste por error. Deja de restarse en Reportes." class="-mb-2" />
     <div class="tabla">
-        <div class="tabla-head md:grid-cols-[1fr_150px_120px_100px_110px_100px]">
+        <div class="tabla-head md:grid-cols-[1fr_150px_120px_100px_110px_130px]">
             <span>Concepto</span>
             <span>Categoría</span>
             <span>Pago</span>
@@ -35,7 +34,7 @@
         </div>
 
         @forelse($gastos as $gasto)
-            <div wire:key="gasto-{{ $gasto->id }}" class="tabla-row md:grid-cols-[1fr_150px_120px_100px_110px_100px]">
+            <div wire:key="gasto-{{ $gasto->id }}" class="tabla-row md:grid-cols-[1fr_150px_120px_100px_110px_130px]">
                 <div class="flex items-start justify-between gap-2">
                     <div>
                         <p class="font-semibold">{{ $gasto->concepto }}</p>
@@ -52,7 +51,7 @@
                 </div>
                 <span class="hidden text-right font-semibold md:block">{{ $dinero($gasto->valor) }}</span>
                 <div class="md:flex md:justify-end">
-                    <button type="button" wire:click="eliminar({{ $gasto->id }})" wire:confirm="¿Seguro que deseas eliminar este gasto?" class="btn btn-sm btn-danger w-full md:w-auto">Eliminar</button>
+                    <span class="con-ayuda w-full md:w-auto"><button type="button" wire:click="eliminar({{ $gasto->id }})" wire:confirm="¿Seguro que deseas eliminar este gasto?" class="btn flex-1 btn-sm btn-danger w-full md:w-auto">Eliminar</button><x-ayuda texto="Borra el gasto si lo anotaste por error. Deja de restarse en Reportes." /></span>
                 </div>
             </div>
         @empty

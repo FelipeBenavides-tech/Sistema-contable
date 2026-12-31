@@ -3,6 +3,7 @@
     En computador se abre al pasar el mouse; en el teléfono, al tocarlo.
     Uso: <x-ayuda texto="Guarda la venta y la suma a la caja del día." />
     Va al lado del botón (nunca dentro), para que tocarlo no active el botón.
+    En las listas va junto a cada botón de cada fila.
 --}}
 @props(['texto', 'titulo' => null])
 @php($texto = is_array($texto) ? implode("\n", $texto) : $texto)

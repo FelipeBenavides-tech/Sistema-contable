@@ -13,9 +13,8 @@
         </div>
     @endif
 
-    <x-ayuda-botones de="cada producto" :texto="['Editar: cambia el stock, los precios o el aviso de stock mínimo.', 'Eliminar: lo borra del inventario.']" class="-mb-2" />
     <div class="tabla">
-        <div class="tabla-head md:grid-cols-[1fr_100px_110px_80px_100px_100px_170px]">
+        <div class="tabla-head md:grid-cols-[1fr_100px_110px_80px_100px_100px_220px]">
             <span>Producto</span>
             <span class="text-center">Uso</span>
             <span class="text-center">Stock</span>
@@ -26,7 +25,7 @@
         </div>
 
         @forelse($items as $item)
-            <div wire:key="inv-{{ $item->id }}" class="tabla-row md:grid-cols-[1fr_100px_110px_80px_100px_100px_170px]">
+            <div wire:key="inv-{{ $item->id }}" class="tabla-row md:grid-cols-[1fr_100px_110px_80px_100px_100px_220px]">
                 <div class="flex items-center justify-between gap-2">
                     <span class="font-semibold">{{ $item->nombre }}</span>
                     <span class="md:hidden">
@@ -46,8 +45,8 @@
                     <span class="text-sm font-medium text-ink md:hidden"><span class="text-muted">Precio de venta</span> {{ $dinero($item->precio_venta) }}</span>
                 @endif
                 <div class="grid grid-cols-2 gap-2 md:flex md:justify-end md:gap-1">
-                    <button type="button" wire:click="editar({{ $item->id }})" class="btn btn-sm btn-soft">Editar</button>
-                    <button type="button" wire:click="eliminar({{ $item->id }})" wire:confirm="¿Seguro que deseas eliminar {{ $item->nombre }}?" class="btn btn-sm btn-danger">Eliminar</button>
+                    <span class="con-ayuda"><button type="button" wire:click="editar({{ $item->id }})" class="btn flex-1 btn-sm btn-soft">Editar</button><x-ayuda texto="Cambia el stock, los precios o el aviso de stock mínimo." /></span>
+                    <span class="con-ayuda"><button type="button" wire:click="eliminar({{ $item->id }})" wire:confirm="¿Seguro que deseas eliminar {{ $item->nombre }}?" class="btn flex-1 btn-sm btn-danger">Eliminar</button><x-ayuda texto="Borra el producto del inventario." /></span>
                 </div>
             </div>
         @empty
