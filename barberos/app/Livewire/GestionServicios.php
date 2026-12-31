@@ -9,6 +9,8 @@ class GestionServicios extends Component
 {
     public string $nombre = '';
     public float $precio = 0;
+    // Vacío = se usa la comisión general del barbero
+    public $comision_porcentaje = null;
     public int $duracion_minutos = 30;
     public string $categoria = 'servicio';
     public ?int $editandoId = null;
@@ -23,7 +25,7 @@ class GestionServicios extends Component
     {
         $this->resetErrorBag();
         $this->aviso = '';
-        $this->reset(['nombre', 'precio', 'categoria', 'duracion_minutos', 'editandoId']);
+        $this->reset(['nombre', 'precio', 'comision_porcentaje', 'categoria', 'duracion_minutos', 'editandoId']);
         $this->categoria = 'servicio';
         $this->mostrarForm = true;
     }
@@ -36,6 +38,7 @@ class GestionServicios extends Component
         $this->editandoId  = $id;
         $this->nombre      = $servicio->nombre;
         $this->precio      = $servicio->precio;
+        $this->comision_porcentaje = $servicio->comision_porcentaje;
         $this->categoria   = $servicio->categoria;
         $this->duracion_minutos = (int) ($servicio->duracion_minutos ?: 30);
         $this->mostrarForm = true;
@@ -43,12 +46,17 @@ class GestionServicios extends Component
 
     public function guardar(): void
     {
+        if ($this->comision_porcentaje === '' || $this->categoria === 'producto') {
+            $this->comision_porcentaje = null;
+        }
+
         $this->validate([
             'nombre'    => 'required|min:2',
             'precio'    => 'required|numeric|min:0|max:99999999',
+            'comision_porcentaje' => 'nullable|numeric|min:0|max:100',
             'categoria' => 'required|in:servicio,producto',
             'duracion_minutos' => 'required|integer|min:5|max:600',
-        ], [], ['duracion_minutos' => 'duración']);
+        ], [], ['duracion_minutos' => 'duración', 'comision_porcentaje' => 'comisión']);
 
         if ($this->editandoId) {
             Servicio::where('barberia_id', $this->barberiaId())
@@ -56,6 +64,7 @@ class GestionServicios extends Component
                 ->update([
                     'nombre'    => $this->nombre,
                     'precio'    => $this->precio,
+                    'comision_porcentaje' => $this->comision_porcentaje,
                     'categoria' => $this->categoria,
                     'duracion_minutos' => $this->duracion_minutos,
                 ]);
@@ -64,13 +73,14 @@ class GestionServicios extends Component
                 'barberia_id' => $this->barberiaId(),
                 'nombre'      => $this->nombre,
                 'precio'      => $this->precio,
+                'comision_porcentaje' => $this->comision_porcentaje,
                 'categoria'   => $this->categoria,
                 'duracion_minutos' => $this->duracion_minutos,
                 'activo'      => true,
             ]);
         }
 
-        $this->reset(['nombre', 'precio', 'categoria', 'duracion_minutos', 'editandoId']);
+        $this->reset(['nombre', 'precio', 'comision_porcentaje', 'categoria', 'duracion_minutos', 'editandoId']);
         $this->mostrarForm = false;
     }
 
@@ -101,7 +111,7 @@ class GestionServicios extends Component
     {
         $this->resetErrorBag();
         $this->aviso = '';
-        $this->reset(['nombre', 'precio', 'categoria', 'editandoId']);
+        $this->reset(['nombre', 'precio', 'comision_porcentaje', 'categoria', 'editandoId']);
         $this->mostrarForm = false;
     }
 
@@ -114,6 +124,7 @@ class GestionServicios extends Component
 
         return view('livewire.gestion-servicios', [
             'servicios' => $servicios,
+            'soloAgenda' => (bool) auth()->user()->barberia?->solo_agenda,
         ])->layout('layouts.app', ['title' => 'Servicios']);
     }
 }

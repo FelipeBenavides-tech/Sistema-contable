@@ -23,7 +23,14 @@
                 <div class="flex items-center justify-between gap-2">
                     <span class="min-w-0">
                         <span class="block font-semibold">{{ $servicio->nombre }}</span>
-                        @if($servicio->categoria === 'servicio')<span class="block text-xs text-muted">{{ $servicio->duracion_minutos }} min</span>@endif
+                        @if($servicio->categoria === 'servicio')
+                            <span class="block text-xs text-muted">
+                                {{ $servicio->duracion_minutos }} min
+                                @unless($soloAgenda)
+                                    · Comisión {{ $servicio->comision_porcentaje !== null ? rtrim(rtrim(number_format($servicio->comision_porcentaje, 2, ',', '.'), '0'), ',') . '%' : 'del ' . voc('profesional') }}
+                                @endunless
+                            </span>
+                        @endif
                     </span>
                     <span class="text-base font-semibold text-ink md:hidden">${{ number_format($servicio->precio, 0, ',', '.') }}</span>
                 </div>
@@ -64,8 +71,8 @@
                     <div>
                         <label class="label" for="categoria">Tipo</label>
                         <select id="categoria" wire:model.live="categoria" class="input">
-                            <option value="servicio">Servicio (genera comisión)</option>
-                            <option value="producto">Producto (sin comisión)</option>
+                            <option value="servicio">{{ $soloAgenda ? 'Servicio' : 'Servicio (genera comisión)' }}</option>
+                            <option value="producto">{{ $soloAgenda ? 'Producto' : 'Producto (sin comisión)' }}</option>
                         </select>
                     </div>
                     @if($categoria === 'servicio')
@@ -74,6 +81,13 @@
                             <input id="duracion" wire:model="duracion_minutos" type="number" inputmode="numeric" min="5" max="600" step="5" class="input">
                             <p class="mt-1 text-xs text-muted">Se usa para separar el tiempo en la agenda.</p>
                         </div>
+                        @unless($soloAgenda)
+                            <div>
+                                <label class="label" for="comision">Comisión para el {{ voc('profesional') }} (%)</label>
+                                <input id="comision" wire:model="comision_porcentaje" type="number" inputmode="decimal" min="0" max="100" step="1" placeholder="La del {{ voc('profesional') }}" class="input">
+                                <p class="mt-1 text-xs text-muted">Déjalo vacío para usar el porcentaje de cada {{ voc('profesional') }}.</p>
+                            </div>
+                        @endunless
                     @endif
                 </div>
 

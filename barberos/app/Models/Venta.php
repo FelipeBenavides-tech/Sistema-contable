@@ -93,6 +93,8 @@ class Venta extends Model
      * La comisión del barbero se calcula solo sobre los servicios,
      * nunca sobre los productos ni sobre la venta de membresías.
      * Un servicio pagado con membresía cuenta a su precio normal.
+     * Cada servicio puede tener su propio porcentaje; si no lo tiene,
+     * se usa el porcentaje general del barbero.
      */
     public static function calcularComision(?Barbero $barbero, iterable $items): float
     {
@@ -100,13 +102,49 @@ class Venta extends Model
             return 0;
         }
 
-        $baseServicios = collect($items)
-            ->reject(fn($item) => !empty($item['es_producto']) || !empty($item['es_membresia']))
-            ->sum(fn($item) => !empty($item['cubierto_membresia'])
-                ? (float) $item['precio'] * (int) $item['cantidad']
-                : (float) $item['subtotal']);
+        $items = self::conPorcentajes($barbero, $items);
 
-        return round($baseServicios * ($barbero->comision_porcentaje / 100), 2);
+        $comision = collect($items)
+            ->reject(fn($item) => !empty($item['es_producto']) || !empty($item['es_membresia']))
+            ->sum(function ($item) {
+                $base = !empty($item['cubierto_membresia'])
+                    ? (float) $item['precio'] * (int) $item['cantidad']
+                    : (float) $item['subtotal'];
+
+                return $base * ((float) $item['comision_porcentaje'] / 100);
+            });
+
+        return round($comision, 2);
+    }
+
+    /**
+     * Le pone a cada ítem el porcentaje de comisión que le corresponde:
+     * el que ya traiga (ventas guardadas), el del servicio o el del barbero.
+     */
+    public static function conPorcentajes(?Barbero $barbero, iterable $items): array
+    {
+        $items = collect($items)->all();
+        $porDefecto = (float) ($barbero?->comision_porcentaje ?? 0);
+
+        $ids = collect($items)
+            ->filter(fn($i) => !isset($i['comision_porcentaje']) && !empty($i['servicio_id']))
+            ->pluck('servicio_id')->unique();
+        $porServicio = $ids->isEmpty()
+            ? collect()
+            : Servicio::whereIn('id', $ids)->whereNotNull('comision_porcentaje')->pluck('comision_porcentaje', 'id');
+
+        foreach ($items as $k => $item) {
+            if (!empty($item['es_producto']) || !empty($item['es_membresia'])) {
+                $items[$k]['comision_porcentaje'] = null;
+                continue;
+            }
+            if (!isset($item['comision_porcentaje'])) {
+                $propio = $porServicio->get($item['servicio_id'] ?? 0);
+                $items[$k]['comision_porcentaje'] = $propio !== null ? (float) $propio : $porDefecto;
+            }
+        }
+
+        return $items;
     }
 
     /**
@@ -195,6 +233,7 @@ class Venta extends Model
 
             $total      = collect($items)->sum('subtotal');
             $prepagado  = min((float) $total, round((float) ($data['monto_prepagado'] ?? 0) + $saldoFavor, 2));
+            $items    = self::conPorcentajes($barbero, $items);
             $comision = self::calcularComision($barbero, $items);
             $cargo    = Barberia::cobrarUso($barberiaId, (float) $total);
 
@@ -226,6 +265,7 @@ class Venta extends Model
                     'precio'          => $item['precio'],
                     'cantidad'        => $item['cantidad'],
                     'subtotal'        => $item['subtotal'],
+                    'comision_porcentaje' => $barbero ? $item['comision_porcentaje'] : null,
                 ]);
             }
 
