@@ -12,7 +12,10 @@
             <h1 class="mt-1 text-xl font-semibold text-ink">Hola, {{ $nombreCorto }}</h1>
             <p class="text-sm text-muted">Aquí ves tus reservas en {{ $barberia->nombre }}, pagas el anticipo y las cambias o cancelas.</p>
         </div>
-        <a href="{{ route('reservar', ['slug' => $barberia->slug, 'c' => $cliente->tokenPanel()]) }}" class="btn btn-primary !min-h-[48px] shrink-0 text-base">+ Reservar una cita</a>
+        <span class="con-ayuda shrink-0">
+            <a href="{{ route('reservar', ['slug' => $barberia->slug, 'c' => $cliente->tokenPanel()]) }}" class="btn btn-primary flex-1 !min-h-[48px] text-base">+ Reservar una cita</a>
+            <x-ayuda texto="Abre la página de reservas con tus datos ya llenos: escoges servicio, con quién, día y hora." />
+        </span>
     </section>
 
     <div class="grid grid-cols-2 gap-3">
@@ -29,7 +32,12 @@
 
     {{-- Próximas citas --}}
     <section class="flex flex-col gap-3">
-        <h2 class="section-title">Próximas citas</h2>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="section-title">Próximas citas</h2>
+            @if($proximas->isNotEmpty())
+                <x-ayuda-botones de="cada cita" :texto="['Pagar: abre Wompi para pagar el anticipo y asegurar tu hora.', 'Me sirve la nueva hora: aceptas el cambio que te propuso ' . voc('el_negocio') . '.', 'Escoger otra hora: mueves tu cita a otro día u hora libre.', 'Cancelar: anulas tu cita. Si cancelas a tiempo, el anticipo te queda como saldo a favor.']" />
+            @endif
+        </div>
         @forelse($proximas as $cita)
             @php
                 [$textoEstado, $claseEstado] = \App\Models\Cita::ESTADOS[$cita->estado];
@@ -90,7 +98,7 @@
         @empty
             <div class="card card-pad text-center">
                 <p class="text-sm text-muted">No tienes citas próximas.</p>
-                <a href="{{ route('reservar', ['slug' => $barberia->slug, 'c' => $cliente->tokenPanel()]) }}" class="btn btn-soft mt-3">Reservar ahora</a>
+                <span class="con-ayuda mt-3 justify-center"><a href="{{ route('reservar', ['slug' => $barberia->slug, 'c' => $cliente->tokenPanel()]) }}" class="btn btn-soft">Reservar ahora</a><x-ayuda texto="Abre la página de reservas para pedir una cita nueva." /></span>
             </div>
         @endforelse
     </section>
@@ -116,6 +124,14 @@
     @endif
 
     <p class="text-center text-xs text-muted">Guarda este enlace: es tu acceso personal a tus citas. No lo compartas.</p>
+    <p class="text-center"><button type="button" x-data @click="$dispatch('abrir-tutorial')" class="text-xs font-medium text-brand-700 hover:underline">Ver tutorial</button></p>
+
+    {{-- El cliente no tiene usuario: lo visto se recuerda en su navegador --}}
+    <div wire:ignore>
+        <x-tutorial :pasos="\App\Support\Tutorial::pasosCliente($barberia)"
+                    abierto="!localStorage.getItem('kaixa-tutorial-cliente')"
+                    al-cerrar="localStorage.setItem('kaixa-tutorial-cliente', '1')" />
+    </div>
 
     @if($citaReagendar)
         @include('livewire.partials.form-reagendar', ['paraCliente' => true])

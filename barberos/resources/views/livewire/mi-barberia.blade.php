@@ -34,6 +34,7 @@
                     @if($barberia->logo && !$logo)
                         <button type="button" wire:click="quitarLogo" wire:confirm="¿Quitar el logo?" class="btn btn-sm btn-danger">Quitar</button>
                     @endif
+                    <x-ayuda class="self-center" :texto="array_values(array_filter(['Subir / Cambiar logo: escoge una imagen PNG o JPG. Sale en el menú, en los PDF y en tu página de reservas.', $barberia->logo ? 'Quitar: borra el logo y vuelven a usarse las iniciales.' : null]))" />
                 </div>
                 <p wire:loading wire:target="logo" class="text-xs text-muted">Cargando imagen…</p>
             </div>
@@ -62,8 +63,9 @@
             </div>
         </div>
 
-        <div class="flex justify-end">
+        <div class="flex items-center justify-end gap-2">
             <button type="submit" class="btn btn-primary" wire:loading.attr="disabled">Guardar cambios</button>
+            <x-ayuda texto="Guarda el nombre, los datos de contacto y el logo." />
         </div>
     </form>
 
@@ -85,17 +87,18 @@
             <label class="flex items-center gap-3">
                 <input type="checkbox" wire:model="reservas_activas" class="h-5 w-5 rounded border-line text-brand-700">
                 <span class="text-sm font-medium">Recibir reservas en línea</span>
+                <x-ayuda texto="Si lo activas, tus clientes pueden reservar solos desde tu página. Si lo apagas, la página deja de recibir reservas." />
             </label>
 
             <div class="grid gap-3 sm:grid-cols-2">
                 <div class="sm:col-span-2">
-                    <label class="label" for="slug">Dirección de tu página</label>
+                    <label class="label con-ayuda" for="slug">Dirección de tu página <x-ayuda texto="El final del enlace de tu página de reservas. Usa letras, números y guiones, por ejemplo «barberia-el-estilo»." /></label>
                     <div class="flex items-center gap-1 text-sm">
                         <span class="shrink-0 text-muted">{{ url('/reservar') }}/</span>
                         <input id="slug" wire:model="slug" type="text" class="input">
                     </div>
                     @if($barberia->recibe_reservas)
-                        <a href="{{ route('reservar', $barberia->slug) }}" target="_blank" rel="noopener" class="mt-1 inline-block text-xs font-medium text-brand-600 hover:text-brand-800">Abrir mi página de reservas →</a>
+                        <span class="con-ayuda mt-1"><a href="{{ route('reservar', $barberia->slug) }}" target="_blank" rel="noopener" class="text-xs font-medium text-brand-600 hover:text-brand-800">Abrir mi página de reservas →</a><x-ayuda texto="Abre la página que ven tus clientes. Copia esa dirección y compártela por WhatsApp o en tus redes." /></span>
                     @endif
                 </div>
                 <div>
@@ -116,7 +119,7 @@
 
             <div class="flex flex-col gap-3 rounded-xl bg-slate-50 p-4">
                 <div>
-                    <p class="text-sm font-semibold text-ink">Cuenta de Wompi</p>
+                    <p class="con-ayuda text-sm font-semibold text-ink">Cuenta de Wompi <x-ayuda texto="Wompi es la pasarela con la que el cliente paga el anticipo. Con estas llaves el dinero llega directo a tu cuenta de Wompi." /></p>
                     <p class="text-xs text-muted">Las encuentras en el panel de Wompi, en "Desarrolladores". Las secretas se guardan cifradas y no se vuelven a mostrar; deja el campo vacío para conservar la guardada.</p>
                 </div>
                 <div class="grid gap-3 sm:grid-cols-2">
@@ -140,8 +143,9 @@
                 </div>
             </div>
 
-            <div class="flex justify-end">
+            <div class="flex items-center justify-end gap-2">
                 <button type="submit" class="btn btn-primary" wire:loading.attr="disabled">Guardar reservas</button>
+                <x-ayuda texto="Guarda la configuración de reservas en línea: dirección, anticipo, reglas de cancelación y llaves de Wompi." />
             </div>
         </form>
     @endif

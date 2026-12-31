@@ -2,13 +2,14 @@
 
     <div class="flex items-center justify-between gap-3">
         <p class="text-sm text-muted">{{ $servicios->where('activo', true)->count() }} activos de {{ $servicios->count() }}</p>
-        <button type="button" wire:click="nuevo" class="btn btn-accent">+ Nuevo servicio</button>
+        <span class="con-ayuda"><button type="button" wire:click="nuevo" class="btn flex-1 btn-accent">+ Nuevo servicio</button><x-ayuda texto="Crea un servicio (corte, barba, tinte…) con su precio y duración. Los servicios activos aparecen en la caja y en la agenda." /></span>
     </div>
 
     @if($aviso)
         <div class="alert-warning">{{ $aviso }}</div>
     @endif
 
+    <x-ayuda-botones de="cada servicio" :texto="['Editar: cambia nombre, precio, duración o comisión.', 'Desactivar: lo oculta de la caja y la agenda sin borrarlo. Activar lo vuelve a mostrar.', 'Eliminar: lo borra. Si ya tiene ventas, solo se desactiva para no dañar el historial.']" class="-mb-2" />
     <div class="tabla">
         <div class="tabla-head md:grid-cols-[1fr_110px_120px_100px_260px]">
             <span>Nombre</span>
@@ -69,7 +70,7 @@
                         <input id="precio" wire:model="precio" type="number" inputmode="numeric" min="0" step="1000" class="input">
                     </div>
                     <div>
-                        <label class="label" for="categoria">Tipo</label>
+                        <label class="label con-ayuda" for="categoria">Tipo <x-ayuda texto="Servicio: lo hace un profesional y le genera comisión. Producto: algo que se vende (una bebida, por ejemplo) y no genera comisión." /></label>
                         <select id="categoria" wire:model.live="categoria" class="input">
                             <option value="servicio">{{ $soloAgenda ? 'Servicio' : 'Servicio (genera comisión)' }}</option>
                             <option value="producto">{{ $soloAgenda ? 'Producto' : 'Producto (sin comisión)' }}</option>
@@ -83,7 +84,7 @@
                         </div>
                         @unless($soloAgenda)
                             <div>
-                                <label class="label" for="comision">Comisión para el {{ voc('profesional') }} (%)</label>
+                                <label class="label con-ayuda" for="comision">Comisión para el {{ voc('profesional') }} (%) <x-ayuda texto="Porcentaje del precio que gana quien hace este servicio. Si lo dejas vacío se usa el porcentaje propio de cada profesional." /></label>
                                 <input id="comision" wire:model="comision_porcentaje" type="number" inputmode="decimal" min="0" max="100" step="1" placeholder="La del {{ voc('profesional') }}" class="input">
                                 <p class="mt-1 text-xs text-muted">Déjalo vacío para usar el porcentaje de cada {{ voc('profesional') }}.</p>
                             </div>

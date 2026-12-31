@@ -20,3 +20,6 @@ const avisarSesionExpirada = () => {
 
 if (window.Livewire) avisarSesionExpirada();
 else document.addEventListener('livewire:init', avisarSesionExpirada);
+
+// Símbolos de información (ⓘ) junto a los botones
+import './ayudas';

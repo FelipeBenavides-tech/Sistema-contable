@@ -4,16 +4,19 @@
 @endphp
 <div class="flex flex-col gap-4">
 
-    <div class="segmentado w-full sm:w-auto sm:self-start">
+    <div class="flex items-center gap-2 sm:self-start">
+    <div class="segmentado w-full sm:w-auto">
         <button type="button" wire:click="$set('tab', 'agenda')" class="segmento {{ $tab === 'agenda' ? 'segmento-activo' : '' }}">Agenda</button>
         <button type="button" wire:click="$set('tab', 'horarios')" class="segmento {{ $tab === 'horarios' ? 'segmento-activo' : '' }}">Horarios de {{ voc('profesionales') }}</button>
+    </div>
+    <x-ayuda titulo="Pestañas" :texto="['Agenda: las citas del día, una columna por ' . voc('profesional') . '.', 'Horarios: los días y horas en que trabaja cada ' . voc('profesional') . '. Solo se pueden agendar citas dentro de ese horario.']" />
     </div>
 
     @if($exito)
         <div class="alert-success flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
             <span>{{ $exito }}</span>
             @if($avisoWhatsapp)
-                <a href="{{ $avisoWhatsapp }}" target="_blank" rel="noopener" class="btn btn-sm btn-primary shrink-0">Avisar por WhatsApp</a>
+                <span class="con-ayuda shrink-0"><a href="{{ $avisoWhatsapp }}" target="_blank" rel="noopener" class="btn btn-sm btn-primary">Avisar por WhatsApp</a><x-ayuda texto="Abre WhatsApp con un mensaje listo para avisarle al cliente del cambio en su cita." /></span>
             @endif
         </div>
     @endif
@@ -31,6 +34,7 @@
                 @unless($dia->isToday())
                     <button type="button" wire:click="irA('hoy')" class="btn btn-soft">Hoy</button>
                 @endunless
+                <x-ayuda texto="Escoge el día que quieres ver. ‹ y › cambian de día y «Hoy» vuelve al día de hoy." />
             </div>
             <p class="text-sm font-medium text-ink">{{ ucfirst($dia->translatedFormat('l j \d\e F')) }}</p>
             <div class="flex items-center gap-2">
@@ -41,6 +45,7 @@
                     @endforeach
                 </select>
                 <button type="button" wire:click="nuevaCita({{ $barberoFiltro }})" class="btn btn-accent shrink-0">+ Nueva cita</button>
+                <x-ayuda :texto="'Agenda una cita: escoges cliente, ' . voc('profesional') . ', servicios, día y una hora libre. La lista de arriba filtra la agenda por ' . voc('profesional') . '.'" />
             </div>
         </div>
 
@@ -54,6 +59,14 @@
         @if($barberos->isEmpty())
             <p class="tabla-vacia card">Agrega {{ voc('profesionales') }} para poder agendar citas.</p>
         @else
+            <x-ayuda-botones de="cada cita" class="-mb-2" :texto="[
+                ($barberos->first()?->barberia?->solo_agenda ? 'Atendida: marca que la cita ya se hizo.' : 'Cobrar: abre la caja con los servicios de la cita listos para cobrar.'),
+                'No vino: el cliente no llegó. Queda en su historial' . '.',
+                'Canceló cliente: el cliente avisó que no viene. Si avisó a tiempo, su anticipo le queda como saldo a favor.',
+                'Reagendar: mueve la cita a otro día, hora o ' . voc('profesional') . '.',
+                'Canceló ' . voc('profesional') . ': ' . voc('el_negocio') . ' cancela; el cliente recibe un descuento como saldo a favor.',
+                '+ Cita: agenda una cita con ese ' . voc('profesional') . '.',
+            ]" />
             {{-- Una columna por barbero o profesional --}}
             <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
                 @foreach($columnas as $col)
@@ -117,7 +130,7 @@
                                         <button type="button" wire:click="cambiarEstado({{ $cita->id }}, 'cancelada')" wire:confirm="¿{{ voc('El_negocio') }} cancela la cita de {{ $cita->cliente->nombre }}? Recibe el {{ $cita->barberia->descuento_cancelacion }}% del servicio como descuento{{ $cita->anticipo_estado === 'pagado' ? ' y conserva su anticipo' : '' }}, como saldo a favor." class="btn btn-sm btn-danger">Canceló {{ voc('profesional') }}</button>
                                     </div>
                                 @elseif(in_array($cita->estado, ['cancelada', 'no_asistio']) && $cita->anticipo_estado === null && $dia->gte(today()))
-                                    <button type="button" wire:click="cambiarEstado({{ $cita->id }}, 'confirmada')" class="mt-2 text-xs font-medium text-brand-600 hover:text-brand-800">Volver a confirmar</button>
+                                    <span class="con-ayuda mt-2"><button type="button" wire:click="cambiarEstado({{ $cita->id }}, 'confirmada')" class="text-xs font-medium text-brand-600 hover:text-brand-800">Volver a confirmar</button><x-ayuda texto="Deshace la cancelación o el «No vino» y la cita vuelve a quedar confirmada." /></span>
                                 @endif
                             </div>
                         @empty
@@ -130,6 +143,7 @@
     @else
         {{-- Horarios --}}
         <p class="text-sm text-muted">Las citas solo se pueden agendar dentro del horario de cada {{ voc('profesional') }}. Si a {{ voc('un_profesional') }} no se le configura, usa el horario general (lunes a sábado de 9:00 a. m. a 7:00 p. m.).</p>
+        <x-ayuda-botones :de="'cada ' . voc('profesional')" texto="Editar horario: escoge qué días trabaja y a qué hora entra y sale." class="-mb-2" />
         <div class="tabla">
             <div class="tabla-head md:grid-cols-[200px_1fr_140px]">
                 <span>{{ voc('Profesional') }}</span>

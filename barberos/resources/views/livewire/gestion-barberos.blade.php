@@ -2,13 +2,14 @@
 
     <div class="flex items-center justify-between gap-3">
         <p class="text-sm text-muted">{{ $barberos->where('activo', true)->count() }} activos de {{ $barberos->count() }}</p>
-        <button type="button" wire:click="nuevo" class="btn btn-accent">+ {{ voc('nuevo_profesional') }}</button>
+        <span class="con-ayuda"><button type="button" wire:click="nuevo" class="btn flex-1 btn-accent">+ {{ voc('nuevo_profesional') }}</button><x-ayuda texto="Agrega a una persona de tu equipo con su teléfono{{ $soloAgenda ? '' : ' y su porcentaje de comisión' }}. Aparecerá en {{ $soloAgenda ? 'la agenda' : 'la caja y la agenda' }}." /></span>
     </div>
 
     @if($aviso)
         <div class="alert-warning">{{ $aviso }}</div>
     @endif
 
+    <x-ayuda-botones :de="'cada ' . voc('profesional')" :texto="array_values(array_filter(['Editar: cambia sus datos' . ($soloAgenda ? '.' : ' y su comisión.'), $esPro ? 'Dar acceso / Acceso: le crea un usuario con correo y contraseña para que vea solo su agenda.' : null, 'Desactivar: deja de aparecer en ' . ($soloAgenda ? 'la agenda' : 'la caja y la agenda') . ' sin borrar su historial. Activar lo vuelve a mostrar.', 'Eliminar: lo borra. Si ya tiene ventas, solo se desactiva.']))" class="-mb-2" />
     <div class="tabla">
         <div class="tabla-head md:grid-cols-[1fr_140px_100px_100px_340px]">
             <span>Nombre</span>
@@ -61,7 +62,7 @@
         <div class="modal-fondo" wire:click.self="cerrarAcceso">
             <form wire:submit="guardarAcceso" class="modal-panel">
                 <h3 class="modal-titulo">Acceso de {{ $barberoAcceso->nombre }}</h3>
-                <p class="text-sm text-muted">Con este usuario solo ve su agenda y sus servicios del día.</p>
+                <p class="text-sm text-muted">Con este usuario solo ve su agenda y sus servicios del día. <x-ayuda :texto="array_values(array_filter(['Guardar: crea o actualiza su usuario. Entrégale el correo y la contraseña para que entre como «' . voc('Profesional') . '».', $barberoAcceso->user ? 'Quitar acceso: borra su usuario; ya no podrá entrar. No borra sus citas ni ventas.' : null]))" /></p>
 
                 @if($errors->any())
                     <div class="alert-error">@foreach($errors->all() as $error)<p>{{ $error }}</p>@endforeach</div>
@@ -109,7 +110,7 @@
                     </div>
                     @if($usaEspecialidad)
                         <div class="sm:col-span-2">
-                            <span class="label">Especialidad *</span>
+                            <span class="label con-ayuda">Especialidad * <x-ayuda texto="A qué se dedica. Los clientes la ven al reservar para escoger con quién." /></span>
                             <div class="grid grid-cols-3 gap-2">
                                 @foreach([...$especialidades, 'otra'] as $opcion)
                                     <button type="button" wire:click="$set('especialidad', '{{ $opcion }}')"
@@ -129,7 +130,7 @@
                     </div>
                     @unless($soloAgenda)
                     <div>
-                        <label class="label" for="comision">Comisión sobre servicios (%)</label>
+                        <label class="label con-ayuda" for="comision">Comisión sobre servicios (%) <x-ayuda texto="Lo que gana de cada servicio que hace. Si un servicio tiene su propio porcentaje, se usa el del servicio." /></label>
                         <input id="comision" wire:model="comision_porcentaje" type="number" inputmode="decimal" min="0" max="100" step="1" class="input">
                         <p class="mt-1 text-xs text-muted">Se usa en los servicios que no tienen su propio porcentaje.</p>
                     </div>

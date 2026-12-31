@@ -14,14 +14,14 @@
 
         {{-- Cliente --}}
         <div>
-            <p class="label">Cliente *</p>
+            <p class="label con-ayuda">Cliente * <x-ayuda texto="Busca un cliente que ya tengas o escribe el nombre y celular de uno nuevo; se guarda solo." /></p>
             @if($citaClienteId)
                 <div class="flex items-center justify-between gap-3 rounded-lg bg-brand-50 p-3 ring-1 ring-inset ring-brand-600/15">
                     <span class="min-w-0">
                         <span class="block truncate text-sm font-semibold">{{ $citaNombre }}</span>
                         @if($citaTelefono)<span class="block text-xs text-muted">{{ $citaTelefono }}</span>@endif
                     </span>
-                    <button type="button" wire:click="quitarClienteCita" class="text-xs font-medium text-muted hover:text-rose-600">Cambiar</button>
+                    <span class="con-ayuda shrink-0"><button type="button" wire:click="quitarClienteCita" class="text-xs font-medium text-muted hover:text-rose-600">Cambiar</button><x-ayuda texto="Escoge otro cliente para esta cita." /></span>
                 </div>
             @else
                 @if($puedeBuscar)
@@ -90,7 +90,7 @@
                 <input id="citaFecha" wire:model.live="citaFecha" type="date" min="{{ now()->toDateString() }}" class="input">
             </div>
             <div>
-                <label class="label" for="citaHora">Hora *</label>
+                <label class="label con-ayuda" for="citaHora">Hora * <x-ayuda texto="Solo aparecen las horas libres según el horario y las otras citas del profesional." /></label>
                 <select id="citaHora" wire:model="citaHora" class="input" @disabled(!$duracionCita || !$citaBarberoId)>
                     <option value="">{{ !$citaBarberoId || !$duracionCita ? 'Escoge ' . voc('profesional') . ' y servicios' : (empty($horasLibres) ? 'Sin horas libres ese día' : 'Seleccionar…') }}</option>
                     @foreach($horasLibres as $h)
@@ -107,7 +107,7 @@
 
         <div class="grid grid-cols-2 gap-2 sm:flex sm:justify-end">
             <button type="button" wire:click="cerrarCita" class="btn btn-light">Cancelar</button>
-            <button type="submit" class="btn btn-primary">Agendar</button>
+            <span class="con-ayuda"><button type="submit" class="btn btn-primary flex-1">Agendar</button><x-ayuda texto="Guarda la cita. Aparece en la agenda y el horario queda ocupado." /></span>
         </div>
     </form>
 </div>

@@ -7,9 +7,9 @@
     <div class="flex flex-wrap items-center justify-between gap-2">
         <h1 class="text-xl font-semibold text-ink">Reserva tu cita</h1>
         @if($clientePanel)
-            <a href="{{ route('cliente.panel', $clienteToken) }}" class="btn btn-sm btn-soft">← Mis citas</a>
+            <span class="con-ayuda"><a href="{{ route('cliente.panel', $clienteToken) }}" class="btn btn-sm btn-soft">← Mis citas</a><x-ayuda texto="Vuelve a tu panel, donde ves, cambias o cancelas tus citas." /></span>
         @else
-            <button type="button" wire:click="$toggle('mostrarRecuperar')" class="text-sm font-medium text-brand-700 hover:text-brand-900">¿Ya reservaste? Ver mis citas</button>
+            <span class="con-ayuda"><button type="button" wire:click="$toggle('mostrarRecuperar')" class="text-sm font-medium text-brand-700 hover:text-brand-900">¿Ya reservaste? Ver mis citas</button><x-ayuda texto="Si ya tienes una cita y perdiste tu enlace de «Mis citas», te lo enviamos al correo." /></span>
         @endif
     </div>
 
@@ -21,7 +21,7 @@
             @endif
             <div class="flex flex-col gap-2 sm:flex-row">
                 <input type="tel" inputmode="tel" wire:model="recuperarTelefono" placeholder="Tu celular" class="input" aria-label="Tu celular">
-                <button type="submit" class="btn btn-primary shrink-0">Enviar enlace</button>
+                <span class="con-ayuda shrink-0"><button type="submit" class="btn btn-primary flex-1">Enviar enlace</button><x-ayuda texto="Te enviamos a tu correo el enlace privado para ver tus citas." /></span>
             </div>
             @error('recuperarTelefono')<p class="text-sm text-rose-600">{{ $message }}</p>@enderror
         </form>
@@ -151,10 +151,13 @@
                 </span>
             </label>
 
-            <button type="submit" wire:loading.attr="disabled" class="btn btn-primary w-full !min-h-[48px] text-base">
+            <div class="flex items-center gap-2">
+            <button type="submit" wire:loading.attr="disabled" class="btn btn-primary flex-1 !min-h-[48px] text-base">
                 <span wire:loading.remove wire:target="confirmar">{{ $anticipo > 0 ? 'Reservar y pagar ' . $dinero($anticipo) : 'Reservar' }}</span>
                 <span wire:loading wire:target="confirmar">Un momento…</span>
             </button>
+            <x-ayuda :texto="$anticipo > 0 ? 'Aparta tu hora y te lleva a pagar el anticipo. La cita queda confirmada cuando el pago se aprueba.' : 'Aparta tu hora. Te mostramos el enlace para ver, cambiar o cancelar tu cita.'" />
+            </div>
             @if($anticipo > 0)
                 <p class="text-center text-xs text-muted">El pago se hace en Wompi (Bancolombia) con Nequi, PSE o tarjeta. Tienes {{ config('agenda.minutos_para_pagar') }} minutos para pagar; después la hora se libera.</p>
             @endif

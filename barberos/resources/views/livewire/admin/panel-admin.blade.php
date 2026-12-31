@@ -34,9 +34,11 @@
 
     @error('devolucion')<div class="alert-error">{{ $message }}</div>@enderror
 
-    <div class="flex justify-end">
+    <div class="flex items-center justify-end gap-2">
         <button type="button" wire:click="nuevo" class="btn btn-primary">+ Nuevo negocio</button>
+        <x-ayuda texto="Da de alta un cliente de Kaixa: tipo de negocio, plan, primer pago y el correo y contraseña con que entrará el dueño." />
     </div>
+    <x-ayuda-botones de="cada negocio" class="-mt-2" :texto="['Acceso: cambia el correo o la contraseña con que entra el dueño.', 'Editar: cambia los datos, el tipo de negocio, el nivel o el plan.', 'Registrar pago / Recargar: anota un pago y extiende la fecha de vencimiento (o suma saldo en el plan por uso).', 'Devolver saldo: deja en $0 el saldo a favor que se le devolvió.', 'Desactivar: el negocio no puede entrar hasta que lo actives otra vez.', 'Eliminar: borra el negocio y TODOS sus datos. No se puede deshacer.']" />
 
     <div class="tabla">
         <div class="tabla-head md:grid-cols-[1fr_100px_70px_150px_90px_340px]">
@@ -114,7 +116,7 @@
 
                 <div class="grid gap-3 sm:grid-cols-2">
                     <div class="sm:col-span-2">
-                        <label class="label" for="tipoNegocio">Tipo de negocio *</label>
+                        <label class="label con-ayuda" for="tipoNegocio">Tipo de negocio * <x-ayuda texto="Barbería: el sistema completo. Salón de belleza: igual, con colores pastel y profesionales con especialidad. Solo agendamiento: solo agenda, sin caja ni contabilidad." /></label>
                         <select id="tipoNegocio" wire:model.live="tipoNegocio" class="input">
                             @foreach($tipos as $clave => $texto)
                                 <option value="{{ $clave }}">{{ $texto }}</option>
@@ -151,7 +153,7 @@
                     </div>
                     @else
                     <div class="sm:col-span-2">
-                        <label class="label">Nivel *</label>
+                        <label class="label con-ayuda">Nivel * <x-ayuda texto="Base: caja y contabilidad. Pro: además agenda, reservas en línea y usuarios para profesionales." /></label>
                         <div class="segmentado flex w-full">
                             @foreach(config('suscripcion.niveles') as $clave => $datosNivel)
                                 <button type="button" wire:click="$set('nivel', '{{ $clave }}')" class="segmento {{ $nivel === $clave ? 'segmento-activo' : '' }}">{{ $datosNivel['nombre'] }}</button>
@@ -231,7 +233,7 @@
                 <div class="grid gap-3 sm:grid-cols-2">
                     @if($pagoDe->plan === 'mensual')
                         <div>
-                            <label class="label" for="pagoCantidad">Meses que paga</label>
+                            <label class="label con-ayuda" for="pagoCantidad">Meses que paga <x-ayuda texto="Cuántos meses cubre este pago. La fecha de vencimiento se corre esa cantidad de meses." /></label>
                             <input id="pagoCantidad" wire:model.live.debounce.400ms="pagoCantidad" type="number" min="1" max="24" inputmode="numeric" class="input">
                         </div>
                     @endif
@@ -269,7 +271,7 @@
 
                 <div class="grid grid-cols-2 gap-2 sm:flex sm:justify-end">
                     <button type="button" wire:click="cerrarPago" class="btn btn-light">Cancelar</button>
-                    <button type="submit" class="btn btn-primary">Guardar pago</button>
+                    <span class="con-ayuda"><button type="submit" class="btn btn-primary flex-1">Guardar pago</button><x-ayuda texto="Registra el pago, actualiza el vencimiento o el saldo y lo anota en los gastos del negocio como «Suscripción Kaixa»." /></span>
                 </div>
             </form>
         </div>
@@ -280,7 +282,7 @@
         <div class="modal-fondo" wire:click.self="cerrarCredenciales">
             <form wire:submit="actualizarCredenciales" class="modal-panel">
                 <div>
-                    <h3 class="modal-titulo">Datos de acceso</h3>
+                    <h3 class="modal-titulo con-ayuda">Datos de acceso <x-ayuda texto="Cambia el correo o pon una contraseña nueva para el dueño del negocio, por ejemplo si la olvidó." /></h3>
                     <p class="mt-1 text-xs text-muted">Correo actual: <span class="font-semibold text-ink">{{ $credencialesEmail }}</span></p>
                 </div>
 

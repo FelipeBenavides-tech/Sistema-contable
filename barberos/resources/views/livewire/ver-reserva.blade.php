@@ -62,6 +62,7 @@
             <p class="text-sm text-muted">📍 {{ $barberia->direccion }}</p>
         @endif
 
+        <x-ayuda-botones de="esta página" :texto="['Ver todas mis citas: abre tu panel con todas tus reservas.', 'Me sirve la nueva hora: aceptas el cambio que te propuso ' . voc('el_negocio') . '.', 'Ir a pagar: abre Wompi para pagar el anticipo.', 'Cancelar cita: anulas tu cita. Si cancelas a tiempo, el anticipo te queda como saldo a favor.']" />
         <div class="flex flex-col gap-2 sm:flex-row sm:justify-end">
             <a href="{{ $panel }}" class="btn btn-soft">Ver todas mis citas</a>
             @if($cita->espera_respuesta)

@@ -20,9 +20,10 @@
             <p class="kpi-label"><span class="kpi-dot bg-rose-500"></span>Gastos de {{ now()->translatedFormat('F') }}</p>
             <p class="kpi-value">{{ $dinero($totalMes) }}</p>
         </div>
-        <button type="button" wire:click="nuevo" class="btn btn-accent">+ Registrar gasto</button>
+        <span class="con-ayuda"><button type="button" wire:click="nuevo" class="btn flex-1 btn-accent">+ Registrar gasto</button><x-ayuda texto="Anota un gasto del negocio (arriendo, luz, insumos…). Los gastos se restan de las ganancias en Reportes." /></span>
     </div>
 
+    <x-ayuda-botones de="cada gasto" texto="Eliminar: borra el gasto si lo anotaste por error. Deja de restarse en Reportes." class="-mb-2" />
     <div class="tabla">
         <div class="tabla-head md:grid-cols-[1fr_150px_120px_100px_110px_100px]">
             <span>Concepto</span>

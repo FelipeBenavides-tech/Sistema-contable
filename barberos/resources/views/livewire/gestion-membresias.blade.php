@@ -23,7 +23,9 @@
         </div>
         <div class="col-span-2 flex items-center justify-end gap-2">
             <button type="button" wire:click="nuevoPlan" class="btn btn-light">+ Nuevo plan</button>
+            <x-ayuda texto="Crea un tipo de membresía: nombre, precio, cuántas visitas incluye y cuántos días dura. Ej. «5 cortes al mes»." />
             <button type="button" wire:click="nuevaVenta" class="btn btn-primary" @disabled($planesActivos->isEmpty())>Vender membresía</button>
+            <x-ayuda texto="Le vende un plan a un cliente. El pago entra a la caja de hoy y luego, en Caja, cada servicio se descuenta de sus visitas." />
         </div>
     </div>
 
@@ -34,20 +36,27 @@
         <div class="alert-warning">{{ $aviso }}</div>
     @endif
 
-    <div class="segmentado w-full sm:w-auto sm:self-start">
+    <div class="flex items-center gap-2 sm:self-start">
+    <div class="segmentado w-full sm:w-auto">
         <button type="button" wire:click="$set('tab', 'membresias')" class="segmento {{ $tab === 'membresias' ? 'segmento-activo' : '' }}">Clientes</button>
         <button type="button" wire:click="$set('tab', 'planes')" class="segmento {{ $tab === 'planes' ? 'segmento-activo' : '' }}">Planes y precios ({{ $planes->count() }})</button>
+    </div>
+    <x-ayuda titulo="Pestañas" :texto="['Clientes: las membresías que has vendido y cuántas visitas les quedan.', 'Planes y precios: los tipos de membresía que ofreces.']" />
     </div>
 
     @if($tab === 'membresias')
         {{-- ─────────── Membresías de clientes ─────────── --}}
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
             <input type="search" wire:model.live.debounce.300ms="buscar" placeholder="Buscar cliente por nombre o teléfono" class="input sm:max-w-xs">
+            <div class="flex items-center gap-2">
             <div class="segmentado w-full sm:w-auto">
                 <button type="button" wire:click="$set('filtro', 'activas')" class="segmento {{ $filtro === 'activas' ? 'segmento-activo' : '' }}">Activas</button>
                 <button type="button" wire:click="$set('filtro', 'todas')" class="segmento {{ $filtro === 'todas' ? 'segmento-activo' : '' }}">Todas</button>
             </div>
+            <x-ayuda :texto="['Activas: solo las que todavía se pueden usar.', 'Todas: también las vencidas, sin visitas o anuladas.']" />
+            </div>
         </div>
+        <x-ayuda-botones de="cada membresía" :texto="['Visitas: muestra cuándo y con quién usó cada visita.', 'Renovar: le vende una membresía nueva al mismo cliente.']" class="-mb-2" />
 
         <div class="tabla">
             <div class="tabla-head md:grid-cols-[1fr_1fr_130px_120px_110px_190px]">
@@ -101,6 +110,7 @@
         </div>
     @else
         {{-- ─────────── Planes ─────────── --}}
+        <x-ayuda-botones de="cada plan" :texto="['Editar: cambia nombre, precio, visitas o días. No afecta las membresías ya vendidas.', 'Desactivar: deja de ofrecerse al vender, sin borrarlo. Activar lo vuelve a mostrar.', 'Eliminar: borra el plan.']" class="-mb-2" />
         <div class="tabla">
             <div class="tabla-head md:grid-cols-[1fr_120px_100px_100px_100px_260px]">
                 <span>Plan</span>
@@ -195,7 +205,10 @@
                                 <p class="truncate text-sm font-semibold">{{ $clienteElegido->nombre }}</p>
                                 @if($clienteElegido->telefono)<p class="text-xs text-muted">{{ $clienteElegido->telefono }}</p>@endif
                             </div>
-                            <button type="button" wire:click="cambiarCliente" class="text-xs font-medium text-brand-600 hover:text-brand-800">Cambiar</button>
+                            <span class="con-ayuda">
+                                <button type="button" wire:click="cambiarCliente" class="text-xs font-medium text-brand-600 hover:text-brand-800">Cambiar</button>
+                                <x-ayuda texto="Escoge otro cliente para esta venta." />
+                            </span>
                         </div>
                     @else
                         <input type="search" wire:model.live.debounce.300ms="buscarClienteVenta" placeholder="Buscar cliente existente" class="input">
@@ -234,7 +247,7 @@
 
                 {{-- Pago --}}
                 <div>
-                    <p class="label">Método de pago</p>
+                    <p class="label con-ayuda">Método de pago <x-ayuda :texto="['Efectivo: pagó en billetes.', 'Nequi: pagó por Nequi o transferencia.', 'Combinado: una parte en efectivo y otra por Nequi.']" /></p>
                     <div class="segmentado flex w-full">
                         @foreach(['efectivo' => 'Efectivo', 'nequi' => 'Nequi', 'combinado' => 'Combinado'] as $valor => $texto)
                             <button type="button" wire:click="$set('metodoPago', '{{ $valor }}')"
@@ -256,7 +269,7 @@
                 </div>
 
                 <div class="flex items-baseline justify-between border-t border-line pt-3">
-                    <span class="text-sm font-medium text-muted">Total a cobrar</span>
+                    <span class="con-ayuda text-sm font-medium text-muted">Total a cobrar <x-ayuda texto="«Registrar venta» guarda la membresía y suma este valor a la caja de hoy. La venta de membresías no genera comisión." /></span>
                     <span class="text-2xl font-semibold text-ink">{{ $dinero($planVenta?->precio ?? 0) }}</span>
                 </div>
 
