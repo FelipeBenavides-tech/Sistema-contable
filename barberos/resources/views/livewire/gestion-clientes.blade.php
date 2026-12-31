@@ -6,13 +6,19 @@
     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
             <input type="search" wire:model.live.debounce.300ms="buscar" placeholder="Buscar por nombre o teléfono" class="input sm:w-72">
+            <div class="flex items-center gap-2">
             <div class="segmentado w-full sm:w-auto">
                 @foreach(['todos' => 'Todos', 'cartera' => 'En cartera', 'cumpleanos' => 'Cumplen este mes'] as $valor => $texto)
                     <button type="button" wire:click="$set('filtro', '{{ $valor }}')" class="segmento {{ $filtro === $valor ? 'segmento-activo' : '' }}">{{ $texto }}</button>
                 @endforeach
             </div>
+            <x-ayuda titulo="Filtros" :texto="['Todos: todos tus clientes.', 'En cartera: los que tienen permiso para fiar.', 'Cumplen este mes: para saludarlos o darles un detalle.']" />
+            </div>
         </div>
-        <button type="button" wire:click="nuevo" class="btn btn-accent">+ Nuevo cliente</button>
+        <span class="con-ayuda">
+            <button type="button" wire:click="nuevo" class="btn btn-accent flex-1">+ Nuevo cliente</button>
+            <x-ayuda texto="Registra un cliente con su celular, cumpleaños y notas. También puedes decidir si se le puede fiar." />
+        </span>
     </div>
 
     @if($aviso)
@@ -20,7 +26,7 @@
     @endif
 
     <div class="tabla">
-        <div class="tabla-head md:grid-cols-[1fr_150px_90px_120px_220px]">
+        <div class="tabla-head md:grid-cols-[1fr_150px_90px_120px_290px]">
             <span>Cliente</span>
             <span>Teléfono</span>
             <span class="text-center">Visitas</span>
@@ -29,7 +35,7 @@
         </div>
 
         @forelse($clientes as $c)
-            <div wire:key="cliente-{{ $c->id }}" class="tabla-row md:grid-cols-[1fr_150px_90px_120px_220px]">
+            <div wire:key="cliente-{{ $c->id }}" class="tabla-row md:grid-cols-[1fr_150px_90px_120px_290px]">
                 <div class="min-w-0">
                     <p class="truncate font-semibold">{{ $c->nombre }}</p>
                     <p class="flex flex-wrap gap-1 pt-0.5">
@@ -41,9 +47,9 @@
                 <span class="md:text-center"><span class="dato">Visitas:</span>{{ $c->ventas_count }}</span>
                 <span class="md:text-right {{ (float) $c->deuda_total > 0 ? 'font-semibold text-rose-600' : 'text-muted' }}"><span class="dato">Debe:</span>{{ (float) $c->deuda_total > 0 ? $dinero($c->deuda_total) : '—' }}</span>
                 <div class="grid grid-cols-3 gap-2 md:flex md:justify-end md:gap-1">
-                    <button type="button" wire:click="verDetalle({{ $c->id }})" class="btn btn-sm btn-soft">Ver</button>
-                    <button type="button" wire:click="editar({{ $c->id }})" class="btn btn-sm btn-light">Editar</button>
-                    <button type="button" wire:click="eliminar({{ $c->id }})" wire:confirm="¿Eliminar a {{ $c->nombre }}?" class="btn btn-sm btn-danger">Eliminar</button>
+                    <span class="con-ayuda"><button type="button" wire:click="verDetalle({{ $c->id }})" class="btn flex-1 btn-sm btn-soft">Ver</button><x-ayuda texto="Visitas, cuánto ha gastado, lo que debe, su membresía y sus últimas visitas." /></span>
+                    <span class="con-ayuda"><button type="button" wire:click="editar({{ $c->id }})" class="btn flex-1 btn-sm btn-light">Editar</button><x-ayuda texto="Cambia los datos de este cliente." /></span>
+                    <span class="con-ayuda"><button type="button" wire:click="eliminar({{ $c->id }})" wire:confirm="¿Eliminar a {{ $c->nombre }}?" class="btn flex-1 btn-sm btn-danger">Eliminar</button><x-ayuda texto="Lo borra de la lista. Sus ventas pasadas no se borran." /></span>
                 </div>
             </div>
         @empty
@@ -62,7 +68,7 @@
             <div class="modal-panel max-w-lg">
                 <div class="flex items-start justify-between gap-3">
                     <div class="min-w-0">
-                        <h3 class="modal-titulo">{{ $c->nombre }}</h3>
+                        <h3 class="modal-titulo con-ayuda">{{ $c->nombre }} <x-ayuda :texto="array_values(array_filter(['Resumen del cliente: visitas, lo que ha gastado, lo que debe y sus últimas visitas.', $c->deuda > 0 ? 'Ver cartera: abre la cartera para registrarle abonos a lo que debe.' : null, 'Editar: cambia los datos de este cliente.']))" /></h3>
                         <p class="text-sm text-muted">{{ $c->telefono ?: 'Sin teléfono' }}{{ $c->email ? ' · ' . $c->email : '' }}</p>
                     </div>
                     <button type="button" wire:click="cerrarDetalle" class="text-sm text-muted hover:text-ink" aria-label="Cerrar">✕</button>
@@ -163,7 +169,7 @@
                     <label class="flex items-start gap-3 sm:col-span-2">
                         <input wire:model="permite_fiado" type="checkbox" class="mt-0.5 h-5 w-5 rounded border-line text-brand-700 focus:ring-brand-500">
                         <span class="text-sm">
-                            Se le puede fiar (cliente en cartera)
+                            Se le puede fiar (cliente en cartera) <x-ayuda texto="Si lo marcas, en la caja podrás cobrarle con «Fiado» y lo que deba aparecerá en Cartera." />
                             <span class="block text-xs text-muted">Paga después de {{ auth()->user()->barberia->limite_fiado }} servicios. Al llegar a ese número no se le fía más hasta que pague todo.</span>
                         </span>
                     </label>

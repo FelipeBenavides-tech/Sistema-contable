@@ -32,6 +32,7 @@
         {{-- Filtro --}}
         <div class="flex items-center justify-between gap-3">
             <h2 class="section-title hidden sm:block">Catálogo</h2>
+            <div class="flex w-full items-center gap-2 sm:w-auto">
             <div class="segmentado w-full sm:w-auto">
                 @foreach(['todos' => 'Todos', 'servicio' => 'Servicios', 'producto' => 'Productos'] as $valor => $texto)
                     <button type="button" wire:click="$set('categoria', '{{ $valor }}')"
@@ -39,6 +40,8 @@
                         {{ $texto }}
                     </button>
                 @endforeach
+            </div>
+            <x-ayuda titulo="Catálogo" :texto="['Toca un servicio o producto para agregarlo al cobro. Cada toque suma uno y el número en la esquina dice cuántos llevas.', 'Todos: muestra todo. Servicios: cortes y demás servicios. Productos: lo que vendes del inventario.']" />
             </div>
         </div>
 
@@ -119,8 +122,11 @@
         @if($citasPorCobrar->isNotEmpty())
             <div class="card overflow-hidden">
                 <div class="flex items-center justify-between border-b border-line px-4 py-3 sm:px-5">
-                    <h2 class="section-title">Citas de hoy por cobrar</h2>
-                    <a href="{{ route('agenda') }}" class="text-xs font-medium text-brand-600 hover:text-brand-800">Agenda</a>
+                    <h2 class="section-title con-ayuda">Citas de hoy por cobrar <x-ayuda texto="Citas de la agenda de hoy que todavía no se han cobrado. Toca una para cargar su servicio, cliente y profesional en el cobro." /></h2>
+                    <span class="con-ayuda">
+                        <a href="{{ route('agenda') }}" class="text-xs font-medium text-brand-600 hover:text-brand-800">Agenda</a>
+                        <x-ayuda texto="Abre la agenda completa de citas." />
+                    </span>
                 </div>
                 @foreach($citasPorCobrar as $c)
                     <button type="button" wire:key="cita-{{ $c->id }}" wire:click="cargarCita({{ $c->id }})"
@@ -137,15 +143,18 @@
 
         <div class="card overflow-hidden">
             <div class="flex items-center justify-between border-b border-line px-4 py-3.5 sm:px-5">
-                <h2 class="section-title">Cobro</h2>
+                <h2 class="section-title con-ayuda">Cobro <x-ayuda texto="Aquí armas la cuenta: escoges el cliente (opcional), revisas lo que vas a cobrar, el profesional que atendió y cómo pagó." /></h2>
                 @if($cantidadItems)
-                    <button type="button" wire:click="vaciarCarrito" class="text-xs font-medium text-muted hover:text-rose-600">Vaciar</button>
+                    <span class="con-ayuda">
+                        <button type="button" wire:click="vaciarCarrito" class="text-xs font-medium text-muted hover:text-rose-600">Vaciar</button>
+                        <x-ayuda texto="Quita todo lo que hay en el cobro para empezar de nuevo. No borra ventas ya registradas." />
+                    </span>
                 @endif
             </div>
 
             {{-- Cliente (opcional; obligatorio para fiar) --}}
             <div class="border-b border-line px-4 py-4 sm:px-5">
-                <p class="card-title mb-2">Cliente</p>
+                <p class="card-title mb-2 con-ayuda">Cliente <x-ayuda texto="Opcional. Escoger el cliente sirve para usar su membresía, su saldo a favor o para fiarle (en Fiado es obligatorio)." /></p>
                 @if($cliente)
                     <div class="flex items-start justify-between gap-3 rounded-lg bg-brand-50 p-3 ring-1 ring-inset ring-brand-600/15">
                         <div class="min-w-0">
@@ -168,7 +177,10 @@
                                 </p>
                             @endif
                         </div>
-                        <button type="button" wire:click="quitarCliente" class="text-xs font-medium text-muted hover:text-rose-600">Quitar</button>
+                        <span class="con-ayuda shrink-0">
+                            <button type="button" wire:click="quitarCliente" class="text-xs font-medium text-muted hover:text-rose-600">Quitar</button>
+                            <x-ayuda texto="Quita este cliente del cobro. La venta queda sin cliente." />
+                        </span>
                     </div>
                 @else
                     <input type="search" wire:model.live.debounce.300ms="buscarCliente" placeholder="Buscar por nombre o teléfono" class="input">
@@ -194,15 +206,21 @@
                         </div>
                     @endif
                     <div class="mt-2 flex flex-wrap gap-x-4 gap-y-1">
-                        <a href="{{ route('clientes') }}" class="text-xs font-medium text-brand-600 hover:text-brand-800">Nuevo cliente →</a>
-                        <a href="{{ route('membresias') }}" class="text-xs font-medium text-brand-600 hover:text-brand-800">Vender una membresía →</a>
+                        <span class="con-ayuda">
+                            <a href="{{ route('clientes') }}" class="text-xs font-medium text-brand-600 hover:text-brand-800">Nuevo cliente →</a>
+                            <x-ayuda texto="Lleva a Clientes para registrar a alguien que todavía no está guardado." />
+                        </span>
+                        <span class="con-ayuda">
+                            <a href="{{ route('membresias') }}" class="text-xs font-medium text-brand-600 hover:text-brand-800">Vender una membresía →</a>
+                            <x-ayuda texto="Lleva a Membresías para venderle a un cliente un plan de varias visitas." />
+                        </span>
                     </div>
                 @endif
             </div>
 
             {{-- 1. Lo que se va a cobrar --}}
             <div class="border-b border-line px-4 py-4 sm:px-5">
-                <p class="card-title mb-2">Detalle</p>
+                <p class="card-title mb-2 con-ayuda">Detalle <x-ayuda :texto="['Lo que vas a cobrar.', '− y +: quitan o agregan una unidad.', 'Usar membresía: el servicio se paga con una visita de la membresía del cliente y no se cobra.']" /></p>
                 @forelse($carrito as $key => $item)
                     <div wire:key="item-{{ $key }}" class="flex items-center gap-2 py-1.5">
                         <div class="min-w-0 flex-1">
@@ -231,7 +249,7 @@
 
             {{-- 2. Barbero --}}
             <div class="border-b border-line px-4 py-4 sm:px-5">
-                <label for="barbero" class="card-title mb-2 block">{{ voc('Profesional') }}</label>
+                <p class="card-title mb-2 con-ayuda"><label for="barbero">{{ voc('Profesional') }}</label> <x-ayuda texto="Quién hizo el servicio. Con esto se calcula su comisión en Reportes." /></p>
                 <select id="barbero" wire:model.live="barberoId" class="input">
                     <option value="0">Seleccionar…</option>
                     @foreach($barberos as $b)
@@ -245,7 +263,7 @@
 
             {{-- 3. Método de pago --}}
             <div class="px-4 py-4 sm:px-5">
-                <p class="card-title mb-2">Método de pago</p>
+                <p class="card-title mb-2 con-ayuda">Método de pago <x-ayuda :texto="['Efectivo: pagó en billetes.', 'Nequi: pagó por Nequi o transferencia.', 'Combinado: una parte en efectivo y otra por Nequi.', 'Fiado: queda debiendo y se suma a su cartera.']" /></p>
                 <div class="segmentado flex w-full">
                     @foreach(['efectivo' => 'Efectivo', 'nequi' => 'Nequi', 'combinado' => 'Combinado', 'fiado' => 'Fiado'] as $valor => $texto)
                         <button type="button" wire:click="$set('metodoPago', '{{ $valor }}')"
@@ -306,11 +324,14 @@
                     <span class="text-sm font-medium text-muted">{{ $anticipoCita > 0 || $saldoUsado > 0 ? 'Por cobrar' : 'Total' }}</span>
                     <span class="text-3xl font-semibold tracking-tight text-ink">{{ $dinero($porCobrar) }}</span>
                 </div>
+                <div class="flex items-center gap-2">
                 <button type="button" wire:click="cobrar" wire:loading.attr="disabled" @disabled(!$cantidadItems)
-                        class="btn btn-primary w-full !min-h-[48px] text-base">
+                        class="btn btn-primary flex-1 !min-h-[48px] text-base">
                     <span wire:loading.remove wire:target="cobrar">{{ $metodoPago === 'fiado' ? 'Registrar fiado' : 'Registrar cobro' }}</span>
                     <span wire:loading wire:target="cobrar">Guardando…</span>
                 </button>
+                <x-ayuda texto="Guarda la venta y la suma a la caja del día. Si es fiado, la deuda queda en la cartera del cliente." />
+                </div>
             </div>
         </div>
 
@@ -318,7 +339,10 @@
         <div class="card overflow-hidden">
             <div class="flex items-center justify-between border-b border-line px-4 py-3.5 sm:px-5">
                 <h2 class="section-title">Últimas ventas de hoy</h2>
-                <a href="{{ route('ventas') }}" class="text-xs font-medium text-brand-600 hover:text-brand-800">Ver todas</a>
+                <span class="con-ayuda">
+                    <a href="{{ route('ventas') }}" class="text-xs font-medium text-brand-600 hover:text-brand-800">Ver todas</a>
+                    <x-ayuda texto="Abre el historial de ventas, donde puedes buscar, editar o borrar una venta." />
+                </span>
             </div>
             @forelse($ventasHoy as $v)
                 <div class="border-b border-slate-100 px-4 py-3 text-sm last:border-b-0 sm:px-5">

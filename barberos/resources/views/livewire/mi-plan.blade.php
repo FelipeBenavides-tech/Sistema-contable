@@ -16,7 +16,7 @@
     <section class="card card-pad">
         <div class="flex flex-wrap items-start justify-between gap-3">
             <div>
-                <p class="card-title">Tu plan</p>
+                <p class="card-title con-ayuda">Tu plan <x-ayuda texto="El plan de Kaixa que tienes contratado, hasta cuándo está pago y si está al día." /></p>
                 <p class="mt-1 text-xl font-semibold text-ink">{{ $barberia->nombre_plan }}</p>
             </div>
             <span class="badge {{ $etiquetas[$estado][1] }}">{{ $etiquetas[$estado][0] }}</span>
@@ -79,9 +79,12 @@
                 @endif
             </p>
             @if($whatsapp)
-                <a href="https://wa.me/{{ $whatsapp }}?text={{ $mensajePago }}" target="_blank" rel="noopener" class="btn btn-primary shrink-0">
+                <span class="con-ayuda shrink-0">
+                <a href="https://wa.me/{{ $whatsapp }}?text={{ $mensajePago }}" target="_blank" rel="noopener" class="btn btn-primary">
                     {{ $barberia->por_uso ? 'Recargar saldo' : 'Pagar mi plan' }}
                 </a>
+                <x-ayuda texto="Abre WhatsApp con soporte de Kaixa para pagar o renovar. Cuando se registra el pago, tu plan se extiende solo." />
+                </span>
             @else
                 <p class="text-sm font-medium text-ink">Para pagar o cambiar de plan, contacta a soporte de Kaixa.</p>
             @endif
@@ -91,7 +94,7 @@
     {{-- Base o Pro (solo agendamiento tiene un único nivel con precio propio) --}}
     @unless($barberia->solo_agenda)
     <section>
-        <h2 class="section-title mb-3">Nivel del plan</h2>
+        <h2 class="section-title con-ayuda mb-3">Nivel del plan <x-ayuda texto="Base: caja, ventas, clientes, inventario, gastos y reportes. Pro: además agenda de citas, reservas en línea y usuario para cada profesional." /></h2>
         <div class="grid gap-3 sm:grid-cols-2">
             @foreach(config('suscripcion.niveles') as $clave => $nivel)
                 @php $actual = ($barberia->nivel ?? 'base') === $clave; @endphp
@@ -112,7 +115,7 @@
 
     {{-- Planes disponibles --}}
     <section>
-        <h2 class="section-title mb-3">Planes de Kaixa</h2>
+        <h2 class="section-title con-ayuda mb-3">Planes de Kaixa <x-ayuda texto="Las formas de pago disponibles y su precio. El tuyo aparece marcado. Para cambiar de plan, escríbele a soporte de Kaixa." /></h2>
         <div class="grid gap-3 sm:grid-cols-2 {{ $barberia->solo_agenda ? 'xl:grid-cols-3' : 'xl:grid-cols-4' }}">
             @foreach($planes as $clave => $plan)
                 @php
@@ -184,7 +187,7 @@
     {{-- Historial --}}
     <section class="tabla">
         <div class="border-b border-line px-4 py-3">
-            <h2 class="section-title">Pagos y recargas</h2>
+            <h2 class="section-title con-ayuda">Pagos y recargas <x-ayuda texto="Historial de lo que has pagado a Kaixa y qué período cubre cada pago." /></h2>
         </div>
         <div class="tabla-head md:grid-cols-[110px_1fr_150px_120px]">
             <span>Fecha</span>

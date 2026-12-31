@@ -11,7 +11,7 @@
             <div class="alert-success flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                 <span>{{ $exito }}</span>
                 @if($avisoWhatsapp)
-                    <a href="{{ $avisoWhatsapp }}" target="_blank" rel="noopener" class="btn btn-sm btn-primary shrink-0">Avisar por WhatsApp</a>
+                    <span class="con-ayuda shrink-0"><a href="{{ $avisoWhatsapp }}" target="_blank" rel="noopener" class="btn btn-sm btn-primary">Avisar por WhatsApp</a><x-ayuda texto="Abre WhatsApp con un mensaje listo para avisarle al cliente del cambio en su cita." /></span>
                 @endif
             </div>
         @endif
@@ -24,6 +24,7 @@
                 @unless($dia->isToday())
                     <button type="button" wire:click="irA('hoy')" class="btn btn-soft">Hoy</button>
                 @endunless
+                <x-ayuda texto="Escoge el día que quieres ver. ‹ y › cambian de día y «Hoy» vuelve al día de hoy." />
             </div>
             <div class="sm:text-right">
                 <p class="text-sm font-medium text-ink">{{ ucfirst($dia->translatedFormat('l j \d\e F')) }}</p>
@@ -32,6 +33,7 @@
         </div>
 
         {{-- Próximos días --}}
+        <p class="con-ayuda -mb-2 text-xs font-medium text-muted">Próximos 7 días <x-ayuda texto="Toca un día para ver sus citas. Debajo de cada día ves cuántas citas tienes." /></p>
         <div class="flex gap-2 overflow-x-auto pb-1">
             @for($i = 0; $i < 7; $i++)
                 @php $d = now()->addDays($i); $clave = $d->toDateString(); @endphp
@@ -48,9 +50,9 @@
             {{-- Citas --}}
             <section class="card overflow-hidden">
                 <div class="flex items-center justify-between border-b border-line px-4 py-3">
-                    <h2 class="section-title">Mis citas</h2>
+                    <h2 class="section-title con-ayuda">Mis citas <x-ayuda texto="Tus citas del día que escogiste, con hora, cliente y servicios." /></h2>
                     @if($horario && $dia->gte(today()))
-                        <button type="button" wire:click="nuevaCita" class="btn btn-sm btn-accent">+ Agendar</button>
+                        <span class="con-ayuda"><button type="button" wire:click="nuevaCita" class="btn btn-sm btn-accent">+ Agendar</button><x-ayuda texto="Agenda una cita contigo para un cliente: servicios, día y una hora libre." /></span>
                     @endif
                 </div>
                 @forelse($citas as $cita)
@@ -66,7 +68,7 @@
                         <div class="flex shrink-0 flex-col items-end gap-1.5">
                             <span class="badge {{ $claseEstado }}">{{ $textoEstado }}</span>
                             @if($cita->estado === 'confirmada')
-                                <button type="button" wire:click="abrirReagendar({{ $cita->id }})" class="btn btn-sm btn-soft">No puedo · Reagendar</button>
+                                <span class="con-ayuda"><button type="button" wire:click="abrirReagendar({{ $cita->id }})" class="btn flex-1 btn-sm btn-soft">No puedo · Reagendar</button><x-ayuda texto="Si no puedes atender esta cita, muévela a otro día u hora. El cliente lo verá y podrá aceptarla o escoger otra." /></span>
                             @endif
                         </div>
                     </div>
@@ -79,7 +81,7 @@
             @unless(auth()->user()->barberia?->solo_agenda)
             <section class="card overflow-hidden">
                 <div class="border-b border-line px-4 py-3">
-                    <h2 class="section-title">Mis servicios del día</h2>
+                    <h2 class="section-title con-ayuda">Mis servicios del día <x-ayuda texto="Lo que has atendido hoy en la caja y la comisión que llevas ganada." /></h2>
                 </div>
                 <div class="grid grid-cols-2 gap-2 p-4">
                     <div class="rounded-lg bg-slate-50 p-3"><p class="text-xs text-muted">Atendidos</p><p class="text-lg font-semibold">{{ $ventas->count() }}</p></div>

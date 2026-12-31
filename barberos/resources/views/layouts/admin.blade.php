@@ -18,10 +18,13 @@
                     <p class="truncate text-xs text-slate-400">{{ auth()->user()->name }}</p>
                 </div>
             </div>
+            <div class="flex items-center gap-2">
+            <button type="button" x-data @click="$dispatch('abrir-tutorial')" class="rounded-lg px-3 py-1.5 text-xs font-medium text-slate-300 hover:bg-white/10 hover:text-white">Ver tutorial</button>
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
                 <button type="submit" class="rounded-lg px-3 py-1.5 text-xs font-medium text-slate-300 ring-1 ring-inset ring-white/15 hover:bg-white/10 hover:text-white">Salir</button>
             </form>
+            </div>
         </div>
     </header>
 
@@ -29,6 +32,8 @@
         <h1 class="mb-5 text-xl font-semibold text-ink">{{ $title ?? 'Panel' }}</h1>
         {{ $slot }}
     </main>
+
+    <livewire:tutorial-inicial />
 
     @livewireScripts
 </body>

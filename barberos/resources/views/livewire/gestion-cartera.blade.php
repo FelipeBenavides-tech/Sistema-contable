@@ -22,11 +22,13 @@
                 <form wire:submit="guardarLimite" class="mt-1 flex items-center gap-2">
                     <input wire:model="limite" type="number" min="1" max="50" class="input !min-h-[36px] w-20">
                     <button type="submit" class="btn btn-sm btn-primary">Guardar</button>
+                    <x-ayuda texto="Guarda el nuevo límite de servicios fiados para todos los clientes en cartera." />
                 </form>
                 @error('limite')<p class="mt-1 text-xs text-rose-600">{{ $message }}</p>@enderror
             @else
                 <p class="kpi-value flex items-baseline gap-2">{{ $limite }}
                     <button type="button" wire:click="$set('editandoLimite', true)" class="text-xs font-medium text-brand-600 hover:text-brand-800">Cambiar</button>
+                    <x-ayuda texto="Cambia cuántos servicios se le pueden fiar a un cliente antes de exigirle que pague todo." />
                 </p>
             @endif
         </div>
@@ -44,7 +46,7 @@
     <input type="search" wire:model.live.debounce.300ms="buscar" placeholder="Buscar por nombre o teléfono" class="input sm:max-w-xs">
 
     <div class="tabla">
-        <div class="tabla-head md:grid-cols-[1fr_170px_120px_110px_130px_210px]">
+        <div class="tabla-head md:grid-cols-[1fr_170px_120px_110px_130px_260px]">
             <span>Cliente</span>
             <span>Servicios fiados</span>
             <span class="text-right">Debe</span>
@@ -63,7 +65,7 @@
                     default                      => ['Con deuda', 'badge-amber'],
                 };
             @endphp
-            <div wire:key="cartera-{{ $c->id }}" class="tabla-row md:grid-cols-[1fr_170px_120px_110px_130px_210px]">
+            <div wire:key="cartera-{{ $c->id }}" class="tabla-row md:grid-cols-[1fr_170px_120px_110px_130px_260px]">
                 <div class="flex items-start justify-between gap-2">
                     <div class="min-w-0">
                         <p class="truncate font-semibold">{{ $c->nombre }}</p>
@@ -81,8 +83,8 @@
                 <span class="text-muted"><span class="dato">Último fiado:</span>{{ $c->ultimo_fiado ? \Carbon\Carbon::parse($c->ultimo_fiado)->format('d/m/Y') : '—' }}</span>
                 <span class="hidden text-center md:block"><span class="badge {{ $estado[1] }}">{{ $estado[0] }}</span></span>
                 <div class="grid grid-cols-2 gap-2 md:flex md:justify-end md:gap-1">
-                    <button type="button" wire:click="verDetalle({{ $c->id }})" class="btn btn-sm btn-light">Detalle</button>
-                    <button type="button" wire:click="abrirPago({{ $c->id }})" @disabled((float) $c->deuda_total <= 0) class="btn btn-sm btn-success">Registrar pago</button>
+                    <span class="con-ayuda"><button type="button" wire:click="verDetalle({{ $c->id }})" class="btn flex-1 btn-sm btn-light">Detalle</button><x-ayuda texto="Los servicios que debe y los pagos que ha hecho." /></span>
+                    <span class="con-ayuda"><button type="button" wire:click="abrirPago({{ $c->id }})" @disabled((float) $c->deuda_total <= 0) class="btn flex-1 btn-sm btn-success">Registrar pago</button><x-ayuda texto="Anota un abono o el pago total. El dinero entra a la caja de hoy." /></span>
                 </div>
             </div>
         @empty
@@ -112,7 +114,7 @@
                         @endif
                     </div>
                     <div class="sm:col-span-2">
-                        <p class="label">Método de pago</p>
+                        <p class="label con-ayuda">Método de pago <x-ayuda :texto="['Efectivo: pagó en billetes.', 'Nequi: pagó por Nequi o transferencia.', 'Combinado: una parte en efectivo y otra por Nequi.']" /></p>
                         <div class="segmentado flex w-full">
                             @foreach(['efectivo' => 'Efectivo', 'nequi' => 'Nequi', 'combinado' => 'Combinado'] as $valor => $texto)
                                 <button type="button" wire:click="$set('pagoMetodo', '{{ $valor }}')" class="segmento {{ $pagoMetodo === $valor ? 'segmento-activo' : '' }}">{{ $texto }}</button>
@@ -134,7 +136,7 @@
                         <input id="pagoNota" wire:model="pagoNota" type="text" placeholder="Opcional" class="input">
                     </div>
                 </div>
-                <p class="text-xs text-muted">El pago entra a la caja de hoy y se descuenta de los servicios fiados más antiguos.</p>
+                <p class="con-ayuda text-xs text-muted">El pago entra a la caja de hoy y se descuenta de los servicios fiados más antiguos. <x-ayuda texto="«Registrar pago» guarda el abono. Si paga todo, el cliente queda al día y se le puede volver a fiar." /></p>
 
                 <div class="grid grid-cols-2 gap-2 sm:flex sm:justify-end">
                     <button type="button" wire:click="cerrarPago" class="btn btn-light">Cancelar</button>
@@ -186,7 +188,10 @@
 
                 <div class="flex justify-end">
                     @if($c->deuda > 0)
-                        <button type="button" wire:click="abrirPago({{ $c->id }})" class="btn btn-primary">Registrar pago</button>
+                        <span class="con-ayuda">
+                            <button type="button" wire:click="abrirPago({{ $c->id }})" class="btn btn-primary">Registrar pago</button>
+                            <x-ayuda texto="Anota un abono o el pago total de lo que debe este cliente." />
+                        </span>
                     @endif
                 </div>
             </div>

@@ -12,7 +12,10 @@
             <h1 class="mt-1 text-xl font-semibold text-ink">Hola, {{ $nombreCorto }}</h1>
             <p class="text-sm text-muted">Aquí ves tus reservas en {{ $barberia->nombre }}, pagas el anticipo y las cambias o cancelas.</p>
         </div>
-        <a href="{{ route('reservar', ['slug' => $barberia->slug, 'c' => $cliente->tokenPanel()]) }}" class="btn btn-primary !min-h-[48px] shrink-0 text-base">+ Reservar una cita</a>
+        <span class="con-ayuda shrink-0">
+            <a href="{{ route('reservar', ['slug' => $barberia->slug, 'c' => $cliente->tokenPanel()]) }}" class="btn btn-primary flex-1 !min-h-[48px] text-base">+ Reservar una cita</a>
+            <x-ayuda texto="Abre la página de reservas con tus datos ya llenos: escoges servicio, con quién, día y hora." />
+        </span>
     </section>
 
     <div class="grid grid-cols-2 gap-3">
@@ -29,7 +32,9 @@
 
     {{-- Próximas citas --}}
     <section class="flex flex-col gap-3">
-        <h2 class="section-title">Próximas citas</h2>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="section-title">Próximas citas</h2>
+        </div>
         @forelse($proximas as $cita)
             @php
                 [$textoEstado, $claseEstado] = \App\Models\Cita::ESTADOS[$cita->estado];
@@ -69,18 +74,18 @@
 
                 <div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:justify-end">
                     @if($cita->estado === 'pendiente_pago')
-                        <button type="button" wire:click="pagar({{ $cita->id }})" class="btn btn-primary">Pagar {{ $dinero($porPagar) }}</button>
+                        <span class="con-ayuda"><button type="button" wire:click="pagar({{ $cita->id }})" class="btn flex-1 btn-primary">Pagar {{ $dinero($porPagar) }}</button><x-ayuda texto="Abre Wompi para pagar el anticipo y asegurar tu hora." /></span>
                     @endif
                     @if($cita->espera_respuesta)
-                        <button type="button" wire:click="aceptar({{ $cita->id }})" class="btn btn-primary">Me sirve la nueva hora</button>
+                        <span class="con-ayuda"><button type="button" wire:click="aceptar({{ $cita->id }})" class="btn flex-1 btn-primary">Me sirve la nueva hora</button><x-ayuda texto="Aceptas el cambio de hora que te propusieron." /></span>
                     @endif
                     @if($cita->cliente_puede_reagendar)
-                        <button type="button" wire:click="abrirReagendar({{ $cita->id }})" class="btn btn-soft">Escoger otra hora</button>
+                        <span class="con-ayuda"><button type="button" wire:click="abrirReagendar({{ $cita->id }})" class="btn flex-1 btn-soft">Escoger otra hora</button><x-ayuda texto="Mueve tu cita a otro día u hora libre." /></span>
                     @endif
                     @if(!$cita->inicio->isPast())
-                        <button type="button" wire:click="cancelar({{ $cita->id }})"
+                        <span class="con-ayuda"><button type="button" wire:click="cancelar({{ $cita->id }})"
                                 wire:confirm="{{ $cita->anticipo_estado === 'pagado' && !$cita->cancela_a_tiempo && !$cita->espera_respuesta ? 'Faltan menos de ' . $barberia->horas_cancelacion . ' horas: si cancelas, pierdes el anticipo. ¿Cancelar de todos modos?' : '¿Seguro que quieres cancelar esta cita?' }}"
-                                class="btn btn-light">Cancelar</button>
+                                class="btn flex-1 btn-light">Cancelar</button><x-ayuda texto="Anulas tu cita. Si cancelas a tiempo, el anticipo te queda como saldo a favor." /></span>
                     @endif
                 </div>
                 @if($cita->estado === 'confirmada' && !$cita->cliente_puede_reagendar && !$cita->inicio->isPast())
@@ -90,7 +95,7 @@
         @empty
             <div class="card card-pad text-center">
                 <p class="text-sm text-muted">No tienes citas próximas.</p>
-                <a href="{{ route('reservar', ['slug' => $barberia->slug, 'c' => $cliente->tokenPanel()]) }}" class="btn btn-soft mt-3">Reservar ahora</a>
+                <span class="con-ayuda mt-3 justify-center"><a href="{{ route('reservar', ['slug' => $barberia->slug, 'c' => $cliente->tokenPanel()]) }}" class="btn btn-soft">Reservar ahora</a><x-ayuda texto="Abre la página de reservas para pedir una cita nueva." /></span>
             </div>
         @endforelse
     </section>
@@ -116,6 +121,14 @@
     @endif
 
     <p class="text-center text-xs text-muted">Guarda este enlace: es tu acceso personal a tus citas. No lo compartas.</p>
+    <p class="text-center"><button type="button" x-data @click="$dispatch('abrir-tutorial')" class="text-xs font-medium text-brand-700 hover:underline">Ver tutorial</button></p>
+
+    {{-- El cliente no tiene usuario: lo visto se recuerda en su navegador --}}
+    <div wire:ignore>
+        <x-tutorial :pasos="\App\Support\Tutorial::pasosCliente($barberia)"
+                    abierto="!localStorage.getItem('kaixa-tutorial-cliente')"
+                    al-cerrar="localStorage.setItem('kaixa-tutorial-cliente', '1')" />
+    </div>
 
     @if($citaReagendar)
         @include('livewire.partials.form-reagendar', ['paraCliente' => true])

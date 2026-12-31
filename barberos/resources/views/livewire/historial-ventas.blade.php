@@ -23,6 +23,7 @@
             <button type="button" wire:click="$set('fecha', '{{ $fechaCarbon->copy()->subDay()->toDateString() }}')" class="btn btn-light !px-3" aria-label="Día anterior">‹</button>
             <input wire:model.live="fecha" type="date" class="input flex-1 sm:w-44 sm:flex-none">
             <button type="button" wire:click="$set('fecha', '{{ $fechaCarbon->copy()->addDay()->toDateString() }}')" class="btn btn-light !px-3" aria-label="Día siguiente">›</button>
+            <x-ayuda texto="Escoge el día que quieres revisar. ‹ va al día anterior y › al siguiente." />
         </div>
         <p class="text-sm text-muted">{{ ucfirst($fechaCarbon->translatedFormat('l j \d\e F \d\e Y')) }}</p>
     </div>
@@ -49,7 +50,7 @@
 
     {{-- ─────────── Lista de ventas ─────────── --}}
     <div class="tabla">
-        <div class="tabla-head md:grid-cols-[70px_1fr_140px_120px_110px_190px]">
+        <div class="tabla-head md:grid-cols-[70px_1fr_140px_120px_110px_250px]">
             <span>#</span>
             <span>Detalle</span>
             <span>{{ voc('Profesional') }}</span>
@@ -60,7 +61,7 @@
 
         @forelse($ventas as $venta)
             <div wire:key="venta-{{ $venta->id }}"
-                 class="tabla-row md:grid-cols-[70px_1fr_140px_120px_110px_190px] {{ $venta->fue_eliminada ? 'bg-rose-50/40' : ($venta->fue_editada ? 'bg-amber-50/40' : '') }}">
+                 class="tabla-row md:grid-cols-[70px_1fr_140px_120px_110px_250px] {{ $venta->fue_eliminada ? 'bg-rose-50/40' : ($venta->fue_editada ? 'bg-amber-50/40' : '') }}">
 
                 {{-- Número y estado (en teléfono va junto al total) --}}
                 <div class="flex items-center justify-between md:block">
@@ -106,10 +107,10 @@
                 </div>
 
                 <div class="grid grid-cols-3 gap-2 md:flex md:justify-end md:gap-1">
-                    <button type="button" wire:click="verAuditoria({{ $venta->id }})" class="btn btn-sm btn-success">Ver</button>
+                    <span class="con-ayuda"><button type="button" wire:click="verAuditoria({{ $venta->id }})" class="btn flex-1 btn-sm btn-success">Ver</button><x-ayuda texto="Muestra el detalle de la venta y su registro de cambios." /></span>
                     @unless($venta->fue_eliminada)
-                        <button type="button" wire:click="confirmarAccion({{ $venta->id }}, 'editar')" class="btn btn-sm btn-soft">Editar</button>
-                        <button type="button" wire:click="confirmarAccion({{ $venta->id }}, 'eliminar')" class="btn btn-sm btn-danger">Eliminar</button>
+                        <span class="con-ayuda"><button type="button" wire:click="confirmarAccion({{ $venta->id }}, 'editar')" class="btn flex-1 btn-sm btn-soft">Editar</button><x-ayuda texto="Corrige profesional, método de pago o cantidades. Pide motivo y contraseña." /></span>
+                        <span class="con-ayuda"><button type="button" wire:click="confirmarAccion({{ $venta->id }}, 'eliminar')" class="btn flex-1 btn-sm btn-danger">Eliminar</button><x-ayuda texto="Anula la venta: queda en $0 y marcada como eliminada. Pide motivo y contraseña." /></span>
                     @endunless
                 </div>
             </div>
@@ -199,6 +200,7 @@
                                 <button type="button" wire:click="restaurarInventario({{ $auditoriaData['venta']['id'] }}, true)" class="btn btn-primary">Sí, devolver</button>
                                 <button type="button" wire:click="restaurarInventario({{ $auditoriaData['venta']['id'] }}, false)" class="btn btn-light">No</button>
                             </div>
+                            <p class="con-ayuda text-xs text-muted">¿Qué pasa con cada opción? <x-ayuda :texto="['Sí, devolver: suma otra vez al inventario los productos de esta venta.', 'No: deja el inventario como está (por ejemplo, si el producto ya se usó o se dañó).']" /></p>
                         </div>
                     @endif
                 @endif
@@ -214,7 +216,7 @@
             <div class="modal-panel">
                 <div>
                     <h3 class="modal-titulo">{{ $accion === 'eliminar' ? 'Eliminar venta' : 'Editar venta' }}</h3>
-                    <p class="mt-1 text-sm text-muted">Por seguridad, escribe el motivo y tu contraseña.</p>
+                    <p class="mt-1 text-sm text-muted">Por seguridad, escribe el motivo y tu contraseña. <x-ayuda texto="El motivo y tu nombre quedan guardados en el registro de cambios de la venta, para que siempre se sepa quién la cambió y por qué." /></p>
                 </div>
 
                 @if($errors->any())
@@ -292,7 +294,7 @@
                 @endif
 
                 <div>
-                    <p class="label">Ítems de la venta</p>
+                    <p class="label con-ayuda">Ítems de la venta <x-ayuda texto="− y + quitan o agregan una unidad de cada servicio o producto." /></p>
                     <div class="flex flex-col gap-2">
                         @foreach($editItems as $index => $item)
                             <div wire:key="edit-{{ $item['id'] }}" class="flex items-center gap-2 rounded-lg border border-line px-3 py-2">
@@ -318,9 +320,9 @@
                     <p class="mt-1 text-xs text-muted">El inventario se ajusta solo cuando guardas.</p>
                 </div>
 
-                <div class="grid grid-cols-2 gap-2 sm:flex sm:justify-end">
+                <div class="grid grid-cols-2 gap-2 sm:flex sm:items-center sm:justify-end">
                     <button type="button" wire:click="cancelarEdicion" class="btn btn-light">Cancelar</button>
-                    <button type="button" wire:click="guardarEdicion" class="btn btn-primary">Guardar cambios</button>
+                    <span class="con-ayuda"><button type="button" wire:click="guardarEdicion" class="btn btn-primary flex-1">Guardar cambios</button><x-ayuda texto="Guarda la venta corregida. Los totales del día, las comisiones y el inventario se actualizan solos." /></span>
                 </div>
             </div>
         </div>

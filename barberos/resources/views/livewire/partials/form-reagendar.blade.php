@@ -41,7 +41,7 @@
         </div>
 
         <div>
-            <p class="label">Nueva hora</p>
+            <p class="label con-ayuda">Nueva hora <x-ayuda texto="Toca una de las horas libres. La hora tachada es la que tiene ahora." /></p>
             @if(empty($horasReagendar))
                 <p class="rounded-lg bg-slate-50 p-3 text-sm text-muted">No hay horas libres ese día. Prueba con otro día{{ $barberosReagendar->isNotEmpty() ? ' u otro ' . voc('profesional') : '' }}.</p>
             @else
@@ -70,9 +70,12 @@
 
         <div class="grid grid-cols-2 gap-2 sm:flex sm:justify-end">
             <button type="button" wire:click="cerrarReagendar" class="btn btn-light">Volver</button>
-            <button type="submit" class="btn btn-primary" @disabled(!$reHora) wire:loading.attr="disabled">
+            <span class="con-ayuda">
+            <button type="submit" class="btn btn-primary flex-1" @disabled(!$reHora) wire:loading.attr="disabled">
                 {{ $reHora ? 'Mover a las ' . $hora12($reHora) : 'Escoge una hora' }}
             </button>
+            <x-ayuda :texto="$paraCliente ? 'Cambia tu cita a la hora que escogiste. Tu anticipo, si pagaste, se pasa a la nueva hora.' : 'Mueve la cita a la nueva hora. El cliente la verá en su enlace de «Mis citas» y podrá aceptarla, escoger otra o cancelar.'" />
+            </span>
         </div>
     </form>
 </div>

@@ -63,20 +63,20 @@
         @endif
 
         <div class="flex flex-col gap-2 sm:flex-row sm:justify-end">
-            <a href="{{ $panel }}" class="btn btn-soft">Ver todas mis citas</a>
+            <span class="con-ayuda"><a href="{{ $panel }}" class="btn flex-1 btn-soft">Ver todas mis citas</a><x-ayuda texto="Abre tu panel con todas tus reservas." /></span>
             @if($cita->espera_respuesta)
-                <button type="button" wire:click="aceptar" class="btn btn-primary">Me sirve la nueva hora</button>
+                <span class="con-ayuda"><button type="button" wire:click="aceptar" class="btn flex-1 btn-primary">Me sirve la nueva hora</button><x-ayuda texto="Aceptas el cambio de hora que te propusieron." /></span>
             @endif
             @if($cita->estado === 'pendiente_pago' && !$vencida)
-                <button type="button" wire:click="pagar" class="btn btn-primary">Ir a pagar</button>
+                <span class="con-ayuda"><button type="button" wire:click="pagar" class="btn flex-1 btn-primary">Ir a pagar</button><x-ayuda texto="Abre Wompi para pagar el anticipo y asegurar tu hora." /></span>
             @endif
             @if($puedeCancelar)
-                <button type="button" wire:click="cancelar"
+                <span class="con-ayuda"><button type="button" wire:click="cancelar"
                         wire:confirm="{{ $cita->anticipo_estado === 'pagado' && !$cita->cancela_a_tiempo && !$cita->espera_respuesta ? 'Faltan menos de ' . $barberia->horas_cancelacion . ' horas: si cancelas, pierdes el anticipo. ¿Cancelar de todos modos?' : '¿Seguro que quieres cancelar tu cita?' }}"
-                        class="btn btn-light">Cancelar cita</button>
+                        class="btn flex-1 btn-light">Cancelar cita</button><x-ayuda texto="Anulas tu cita. Si cancelas a tiempo, el anticipo te queda como saldo a favor." /></span>
             @endif
             @if(in_array($cita->estado, ['cancelada', 'no_asistio']) || $vencida)
-                <a href="{{ route('reservar', $barberia->slug) }}" class="btn btn-primary">Hacer una nueva reserva</a>
+                <span class="con-ayuda"><a href="{{ route('reservar', $barberia->slug) }}" class="btn flex-1 btn-primary">Hacer una nueva reserva</a><x-ayuda texto="Abre la página para pedir una cita nueva." /></span>
             @endif
         </div>
 

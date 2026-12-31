@@ -3,7 +3,7 @@
 
     <div class="flex items-center justify-between gap-3">
         <p class="text-sm text-muted">{{ $items->count() }} productos</p>
-        <button type="button" wire:click="nuevo" class="btn btn-accent">+ Agregar producto</button>
+        <span class="con-ayuda"><button type="button" wire:click="nuevo" class="btn flex-1 btn-accent">+ Agregar producto</button><x-ayuda texto="Agrega un producto físico: insumos de uso interno (cera, toallas) o productos para vender en la caja." /></span>
     </div>
 
     @if($alertas > 0)
@@ -14,7 +14,7 @@
     @endif
 
     <div class="tabla">
-        <div class="tabla-head md:grid-cols-[1fr_100px_110px_80px_100px_100px_170px]">
+        <div class="tabla-head md:grid-cols-[1fr_100px_110px_80px_100px_100px_220px]">
             <span>Producto</span>
             <span class="text-center">Uso</span>
             <span class="text-center">Stock</span>
@@ -25,7 +25,7 @@
         </div>
 
         @forelse($items as $item)
-            <div wire:key="inv-{{ $item->id }}" class="tabla-row md:grid-cols-[1fr_100px_110px_80px_100px_100px_170px]">
+            <div wire:key="inv-{{ $item->id }}" class="tabla-row md:grid-cols-[1fr_100px_110px_80px_100px_100px_220px]">
                 <div class="flex items-center justify-between gap-2">
                     <span class="font-semibold">{{ $item->nombre }}</span>
                     <span class="md:hidden">
@@ -45,8 +45,8 @@
                     <span class="text-sm font-medium text-ink md:hidden"><span class="text-muted">Precio de venta</span> {{ $dinero($item->precio_venta) }}</span>
                 @endif
                 <div class="grid grid-cols-2 gap-2 md:flex md:justify-end md:gap-1">
-                    <button type="button" wire:click="editar({{ $item->id }})" class="btn btn-sm btn-soft">Editar</button>
-                    <button type="button" wire:click="eliminar({{ $item->id }})" wire:confirm="¿Seguro que deseas eliminar {{ $item->nombre }}?" class="btn btn-sm btn-danger">Eliminar</button>
+                    <span class="con-ayuda"><button type="button" wire:click="editar({{ $item->id }})" class="btn flex-1 btn-sm btn-soft">Editar</button><x-ayuda texto="Cambia el stock, los precios o el aviso de stock mínimo." /></span>
+                    <span class="con-ayuda"><button type="button" wire:click="eliminar({{ $item->id }})" wire:confirm="¿Seguro que deseas eliminar {{ $item->nombre }}?" class="btn flex-1 btn-sm btn-danger">Eliminar</button><x-ayuda texto="Borra el producto del inventario." /></span>
                 </div>
             </div>
         @empty
@@ -70,7 +70,7 @@
                         <p class="mt-1 text-xs text-muted">Aquí van productos físicos. Los cortes y demás servicios se crean en <a href="{{ route('servicios') }}" class="font-medium text-brand-600 hover:text-brand-800">Servicios</a>.</p>
                     </div>
                     <div>
-                        <label class="label" for="categoria">Uso</label>
+                        <label class="label con-ayuda" for="categoria">Uso <x-ayuda texto="Insumo: se usa en el negocio y no se vende. Para vender: aparece en la caja si tiene precio de venta, y se descuenta del stock al venderlo." /></label>
                         <select id="categoria" wire:model.live="categoria" class="input">
                             <option value="insumo">Insumo (uso interno)</option>
                             <option value="venta">Para vender</option>
@@ -90,7 +90,7 @@
                         <input id="stock_actual" wire:model="stock_actual" type="number" inputmode="numeric" min="0" class="input">
                     </div>
                     <div>
-                        <label class="label" for="stock_minimo">Avisar cuando queden</label>
+                        <label class="label con-ayuda" for="stock_minimo">Avisar cuando queden <x-ayuda texto="Cuando el stock llegue a este número, el producto se marca en rojo para que sepas que debes comprar más." /></label>
                         <input id="stock_minimo" wire:model="stock_minimo" type="number" inputmode="numeric" min="0" class="input">
                     </div>
                     <div>

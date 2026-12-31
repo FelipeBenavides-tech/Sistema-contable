@@ -7,7 +7,8 @@
 
     {{-- Mes y descargas --}}
     <div class="card card-pad flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div class="grid grid-cols-2 gap-2 sm:flex">
+        <div class="flex items-center gap-2">
+        <div class="grid flex-1 grid-cols-2 gap-2 sm:flex">
             <select wire:model.live="mes" class="input sm:w-40" aria-label="Mes">
                 @foreach($meses as $i => $nombre)
                     <option value="{{ $i + 1 }}">{{ $nombre }}</option>
@@ -19,7 +20,10 @@
                 @endforeach
             </select>
         </div>
-        <div class="grid grid-cols-2 gap-2 sm:flex">
+            <x-ayuda texto="Escoge el mes y el año que quieres ver. Todo lo de esta pantalla cambia según lo que elijas." />
+        </div>
+        <div class="flex items-center gap-2">
+        <div class="grid flex-1 grid-cols-2 gap-2 sm:flex">
             <a href="{{ route('reportes.excel', ['mes' => $mes, 'anio' => $anio]) }}" class="btn btn-light">
                 <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
                 Excel
@@ -28,6 +32,8 @@
                 <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
                 PDF
             </a>
+        </div>
+            <x-ayuda :texto="['Excel: descarga las ventas, gastos y comisiones del mes en una hoja de cálculo.', 'PDF: descarga un informe del mes listo para imprimir o enviar, con el logo de tu negocio.']" />
         </div>
     </div>
 
@@ -43,13 +49,13 @@
             <p class="kpi-value">{{ $dinero($resumenMes['gastos']) }}</p>
         </div>
         <div class="kpi">
-            <p class="kpi-label"><span class="kpi-dot bg-amber-500"></span>Comisiones</p>
+            <p class="kpi-label"><span class="kpi-dot bg-amber-500"></span>Comisiones <x-ayuda texto="Lo que se le debe pagar a tu equipo este mes por los servicios que hicieron." /></p>
             <p class="kpi-value">{{ $dinero($resumenMes['total_comisiones']) }}</p>
         </div>
         <div class="kpi">
             <p class="kpi-label"><span class="kpi-dot bg-brand-500"></span>Ganancia neta</p>
             <p class="kpi-value {{ $resumenMes['ganancia_neta'] >= 0 ? '' : 'text-rose-600' }}">{{ $dinero($resumenMes['ganancia_neta']) }}</p>
-            <p class="mt-1 text-xs text-muted">Ingresos − gastos</p>
+            <p class="mt-1 text-xs text-muted">Ingresos − gastos <x-ayuda texto="Lo que le queda al negocio: todo lo que entró menos los gastos registrados." /></p>
         </div>
     </div>
 
