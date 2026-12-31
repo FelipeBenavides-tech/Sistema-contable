@@ -131,6 +131,7 @@
                     <div>
                         <label class="label" for="comision">Comisión sobre servicios (%)</label>
                         <input id="comision" wire:model="comision_porcentaje" type="number" inputmode="decimal" min="0" max="100" step="1" class="input">
+                        <p class="mt-1 text-xs text-muted">Se usa en los servicios que no tienen su propio porcentaje.</p>
                     </div>
                     @endunless
                     @if($editandoId)

@@ -12,6 +12,7 @@ class Servicio extends Model
         'barberia_id',
         'nombre',
         'precio',
+        'comision_porcentaje',
         'duracion_minutos',
         'categoria',
         'activo',
@@ -19,6 +20,7 @@ class Servicio extends Model
 
     protected $casts = [
         'precio'           => 'decimal:2',
+        'comision_porcentaje' => 'float',
         'duracion_minutos' => 'integer',
         'activo'           => 'boolean',
     ];

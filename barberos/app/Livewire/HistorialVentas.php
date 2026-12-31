@@ -278,6 +278,8 @@ class HistorialVentas extends Component
 
                 $totalAntes = $venta->total;
                 $itemsFinales = [];
+                // Si cambia el barbero, la comisión se recalcula con sus porcentajes actuales
+                $mismoBarbero = $barbero && (int) $venta->barbero_id === (int) $barbero->id;
 
                 foreach ($venta->items as $item) {
                     // La venta de una membresía no se edita: para anularla se elimina la venta
@@ -325,18 +327,19 @@ class HistorialVentas extends Component
 
                     $subtotal = $item->cubierto_membresia ? 0 : (float) $item->precio * $nueva;
 
-                    $item->update([
-                        'cantidad' => $nueva,
-                        'subtotal' => $subtotal,
-                    ]);
-
-                    $itemsFinales[] = [
+                    $itemsFinales[$item->id] = [
+                        'servicio_id'        => $item->servicio_id,
                         'precio'             => (float) $item->precio,
                         'cantidad'           => $nueva,
                         'subtotal'           => $subtotal,
                         'es_producto'        => $item->es_producto,
                         'es_membresia'       => $item->es_membresia,
                         'cubierto_membresia' => $item->cubierto_membresia,
+                        // Se respeta el porcentaje con que se vendió; las ventas anteriores
+                        // a la comisión por servicio usaban el porcentaje del barbero.
+                        'comision_porcentaje' => $mismoBarbero
+                            ? ($item->comision_porcentaje ?? (float) $barbero->comision_porcentaje)
+                            : null,
                     ];
                 }
 
@@ -347,6 +350,16 @@ class HistorialVentas extends Component
                 }
 
                 $total    = collect($itemsFinales)->sum('subtotal');
+                $itemsFinales = Venta::conPorcentajes($barbero, $itemsFinales);
+                foreach ($venta->items as $item) {
+                    if (isset($itemsFinales[$item->id])) {
+                        $item->update([
+                            'cantidad'            => $itemsFinales[$item->id]['cantidad'],
+                            'subtotal'            => $itemsFinales[$item->id]['subtotal'],
+                            'comision_porcentaje' => $barbero ? $itemsFinales[$item->id]['comision_porcentaje'] : null,
+                        ]);
+                    }
+                }
                 $comision = Venta::calcularComision($barbero, $itemsFinales);
 
                 if ($this->editMetodoPago === 'combinado' && ($this->editEfectivo < 0 || $this->editNequi < 0)) {

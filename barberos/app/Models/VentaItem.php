@@ -19,6 +19,7 @@ class VentaItem extends Model
         'precio',
         'cantidad',
         'subtotal',
+        'comision_porcentaje',
     ];
 
     protected $casts = [
@@ -27,6 +28,7 @@ class VentaItem extends Model
         'es_producto' => 'boolean',
         'es_membresia'       => 'boolean',
         'cubierto_membresia' => 'boolean',
+        'comision_porcentaje' => 'float',
     ];
 
     public function venta(): BelongsTo
